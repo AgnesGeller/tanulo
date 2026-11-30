@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1256cc">
+  <meta name="description" content="Ismerd fel a növényeket, fejleszd a kertészeti tudásodat, és gyűjts jutalmakat a Díszkertek Tanuló appban.">
+  <meta property="og:title" content="Tanuló – Díszkertek">
+  <meta property="og:description" content="Egy kép. Egy válasz. Egy új siker. Tíz növény, rövid kihívások és kertészeti tudás mobilon.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://agnesgeller.github.io/tanulo/">
+  <meta property="og:image" content="https://agnesgeller.github.io/tanulo/assets/share.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tanuló – Díszkertek">
+  <meta name="twitter:description" content="Ismerd fel. Tanuld meg. Gyűjtsd a sikereket.">
+  <meta name="twitter:image" content="https://agnesgeller.github.io/tanulo/assets/share.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tanuló">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Tanuló – Díszkertek</title>
+  <link rel="canonical" href="https://agnesgeller.github.io/tanulo/">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ugrás a tartalomhoz</a>
+  <header class="app-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="Tanuló kezdőlap"><img src="assets/icon-192.png" width="44" height="44" alt=""><span>tanuló<span class="brand-caption">DÍSZKERTEK</span></span></a>
+      <div class="header-actions"><button id="soundButton" class="utility-button" aria-pressed="true" type="button">♫ <span>Hang be</span></button><button class="utility-button" data-open="toolsDialog" type="button">↓ <span>Telepítés</span></button><button id="refreshButton" class="utility-button" type="button">↻ <span>Frissítés</span></button></div>
+    </div>
+  </header>
+  <div id="connection" class="connection-strip" role="status" hidden></div>
+  <main id="main" class="container app-main" tabindex="-1">
+    <section id="home" class="view" aria-labelledby="homeTitle">
+      <div class="home-layout">
+        <div class="hero-copy">
+          <p class="eyebrow">A TUDÁSOD ÉRTÉK.</p>
+          <h1 id="homeTitle">Egy kép.<br>Egy válasz.<br><em>Egy új siker.</em></h1>
+          <p class="hero-description">Ismerd fel a növényeket, legyél magabiztosabb a kertben, és gyűjtsd a jutalmakat!</p>
+          <div id="modeNotice" class="mode-notice">Szabad gyakorlás · A céges jutalmakhoz jelentkezz be.</div>
+          <button id="startButton" class="btn btn-start" type="button">Tanulás indítása <span aria-hidden="true">↗</span></button>
+          <p class="start-caption">5 feladat egy körben · 3 újrapróbálkozás feladatonként</p>
+          <button id="loginButton" class="text-button" data-open="loginDialog" type="button">Belépés a céges jutalmakhoz →</button>
+          <div class="hero-stats"><div><b id="homePlantCount">10</b><span>felismerhető növény</span></div><div><b id="homeCorrect">0</b><span>helyes válaszod</span></div><div><b id="homeLevel">Felfedező</b><span>jelenlegi szinted</span></div></div>
+        </div>
+        <div class="hero-visual"><img class="hero-photo" src="assets/plants/lavandula.jpg" width="700" height="800" alt="Lila virágú levendula a tananyagból"><div class="photo-label"><span>MA EGY NÖVÉNY.<br>HOLNAP MAGABIZTOSABB MUNKA.</span><img src="assets/diszkertek-logo.png" width="76" height="58" alt="Díszkertek"></div><div class="reward-tag"><span>ELSŐ HELYES VÁLASZ</span><strong id="heroReward">+100 <small>Ft</small></strong><span>Bejelentkezett, jutalmazott körben</span></div></div>
+      </div>
+      <div class="section-rule"><span>ÍGY LESZ A KÉPBŐL TUDÁS</span><span>01 — 03</span></div>
+      <div class="steps row g-4"><div class="col-md-4"><span class="step-number">01</span><h2>Nézd meg.</h2><p>Figyeld meg a virágot, a levelet, a növény formáját.</p></div><div class="col-md-4"><span class="step-number">02</span><h2>Írd be.</h2><p>Add meg a magyar nevét. Ha elrontod, még háromszor próbálkozhatsz.</p></div><div class="col-md-4"><span class="step-number">03</span><h2>Éld át a sikert.</h2><p>Azonnali visszajelzés, új tudás és egy lépéssel közelebb a következő szinthez.</p></div></div>
+      <div class="browse-callout"><div><p class="eyebrow">ELŐBB KÖRÜLNÉZNÉL?</p><h2>Ismerkedj meg a növényekkel.</h2></div><a class="btn btn-outline-forest" href="#cards">Tanulókártyák →</a></div>
+    </section>
+    <section id="cards" class="view" aria-labelledby="cardsTitle" hidden>
+      <div class="page-heading"><div><p class="eyebrow">A SAJÁT NÖVÉNYTÁRAD</p><h1 id="cardsTitle">Ismerd meg a növényeket.</h1><p>Nézd meg a képet, fordítsd meg a kártyát, és ismerd meg a fontos teendőket.</p></div><span id="cardCount" class="count-label">10 TANULÓKÁRTYA</span></div>
+      <label class="search-label" for="plantSearch">Növény keresése</label><input id="plantSearch" class="form-control plant-search" type="search" placeholder="Magyar vagy latin név" autocomplete="off">
+      <div id="plantGrid" class="plant-grid"></div><p id="noPlants" class="empty-state" hidden>Nincs ilyen találat. Próbáld a név egy rövidebb részletét.</p>
+    </section>
+    <section id="play" class="view play-view" aria-labelledby="playTitle" hidden>
+      <div class="play-top"><button id="pauseButton" class="text-button" type="button">← Kör félretétele</button><span id="playMode" class="mode-badge">Gyakorlás</span></div>
+      <div class="round-meta"><span id="roundCount">1 / 5 feladat</span><strong id="roundMoney">0 Ft</strong><span id="streakLabel">Új kör, új lehetőség!</span></div><div class="round-track" role="progressbar" aria-label="Kör haladása" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="roundProgress"></div></div>
+      <div class="question-layout"><div class="question-photo-wrap"><img id="questionPhoto" class="question-photo" src="assets/plants/taxus.jpg" alt="A felismerendő növény fotója" width="720" height="720"><button id="zoomButton" class="zoom-button" type="button" aria-label="Növényfotó nagyítása">⤢ Nagyítás</button><span id="questionReward" class="question-reward">Gyakorolj szabadon</span></div>
+        <div class="question-content"><p class="eyebrow">FELISMERED?</p><h1 id="playTitle">Mi a növény magyar neve?</h1><p id="questionLatin" class="latin-name"></p><div id="attemptDots" class="attempt-dots" aria-label="Négy válaszlehetőség"></div><p id="attemptText" class="attempt-text">Első válasz + 3 újrapróbálkozás</p>
+          <form id="answerForm"><label class="form-label" for="answerInput">A növény magyar neve</label><input id="answerInput" class="form-control answer-input" type="text" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required aria-describedby="answerHelp feedback"><p id="answerHelp" class="input-help">Az ékezet és a kis- vagy nagybetű nem számít.</p><button id="submitAnswer" class="btn btn-start" type="submit">Válasz beküldése <span aria-hidden="true">→</span></button></form>
+          <div id="feedback" class="answer-feedback" role="status" aria-live="polite" hidden></div><button id="retryNetworkButton" class="btn btn-outline-forest mt-3" type="button" hidden>Beküldés ellenőrzése</button><button id="nextButton" class="btn btn-start mt-3" type="button" hidden>Következő növény →</button><div id="answerDetails" class="answer-details" hidden></div>
+        </div></div>
+    </section>
+    <section id="results" class="view results-view" aria-labelledby="resultsTitle" hidden><p class="eyebrow">EZT MOST MEGCSINÁLTAD.</p><div class="result-symbol" aria-hidden="true">✓</div><h1 id="resultsTitle">Egy körrel magabiztosabban.</h1><p id="resultSummary"></p><strong id="resultMoney" class="result-money"></strong><p id="resultMoneyCaption"></p><div id="resultPlants" class="result-plants"></div><div class="result-actions"><button id="anotherRound" class="btn btn-start" type="button">Jöhet még egy kör ↗</button><a href="#progress" class="btn btn-outline-forest">Eredményeim</a></div></section>
+    <section id="progress" class="view" aria-labelledby="progressTitle" hidden><div class="page-heading"><div><p class="eyebrow">MINDEN HELYES VÁLASZ SZÁMÍT</p><h1 id="progressTitle">A fejlődésed látható.</h1><p id="progressCaption">A szabad gyakorlás eredménye ezen a készüléken marad meg.</p></div><button id="syncButton" class="btn btn-outline-forest" type="button">Eredmények frissítése ↻</button></div><div id="progressStats" class="progress-stats row g-0"></div><div id="levelPanel" class="level-panel"></div><h2 class="subheading">Növényenkénti haladás</h2><div id="progressList" class="progress-list"></div><h2 class="subheading">Jutalmazási sorrend</h2><p>Ugyanaz a növény naponta egyszer, összesen tíz alkalommal szerepelhet jutalmazott feladatként. Az alkalom a helyes válasszal vagy a negyedik hibával zárul le.</p><div id="rewardSchedule" class="reward-schedule"></div><p class="small-note">Az összeg a helyes válaszért jár. A sikertelen feladatért nincs levonás a korábban megszerzett jutalomból. A szabad gyakorlásért nem jár céges kifizetés.</p><h2 class="subheading">Legutóbbi jóváírások és elszámolások</h2><div id="historyList" class="history-list"></div></section>
+    <section id="office" class="view" aria-labelledby="officeTitle" hidden><div class="page-heading"><div><p class="eyebrow">IRODA</p><h1 id="officeTitle">Jutalmak és elszámolások.</h1><p>A változtatások indoklással, visszakereshető naplóban kerülnek rögzítésre.</p></div><button id="exportButton" class="btn btn-outline-forest" type="button">Elszámolás letöltése</button></div><div id="officeMembers" class="office-members"></div><form id="scheduleForm" class="office-panel"><h2>Alapértelmezett jutalmak</h2><p>A módosítás az újonnan kiadott feladatokra vonatkozik.</p><div id="scheduleInputs" class="schedule-inputs"></div><button class="btn btn-forest" type="submit">Jutalomsorrend mentése</button></form></section>
+  </main>
+  <footer class="app-footer container"><span>DÍSZKERTEK / TANULÓ</span><div><button class="text-button" data-open="toolsDialog" type="button">Letöltés és telepítés</button><button class="text-button" data-open="rulesDialog" type="button">Játékszabályok</button><button id="logoutButton" class="text-button" type="button" hidden>Kilépés</button></div><small>1.0.0</small></footer>
+  <nav class="bottom-nav" aria-label="Főmenü"><a href="#home" data-view="home"><span aria-hidden="true">⌂</span>Kezdőlap</a><a href="#cards" data-view="cards"><span aria-hidden="true">▤</span>Kártyák</a><a href="#progress" data-view="progress"><span aria-hidden="true">↗</span>Eredményeim</a><a href="#office" id="officeNav" data-view="office" hidden><span aria-hidden="true">▦</span>Iroda</a></nav>
+  <dialog id="cardDialog" class="app-dialog plant-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><div id="cardDialogContent"></div></dialog>
+  <dialog id="zoomDialog" class="app-dialog zoom-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><img id="zoomImage" src="assets/plants/taxus.jpg" alt="Nagyított növényfotó"></dialog>
+  <dialog id="loginDialog" class="app-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><p class="eyebrow">A TUDÁSODÉRT JUTALOM JÁR</p><h2>Belépés</h2><p>Válaszd ki a neved, és add meg a PIN-kódodat. Új hozzáférést az irodától kérhetsz.</p><form id="loginForm"><label class="form-label" for="loginName">Név</label><select id="loginName" class="form-select mb-3" required><option value="">Válaszd ki a neved</option><option value="adam">Ádám</option><option value="agi">Ági</option><option value="attila">Attila</option><option value="bendeguz">Bendegúz</option><option value="gabor">Gábor</option><option value="gyula">Gyula</option><option value="mark">Márk</option><option value="tamas">Tamás</option><option value="zoltan">Zoltán</option></select><label class="form-label" for="loginPin">PIN-kód / jelszó</label><input id="loginPin" class="form-control mb-3" type="password" autocomplete="current-password" required minlength="6"><p id="loginError" role="alert" class="error-text" hidden></p><button id="loginSubmit" class="btn btn-start" type="submit">Belépek →</button></form><p class="small-note mt-3">A szabad gyakorlást bejelentkezés nélkül is használhatod.</p></dialog>
+  <dialog id="toolsDialog" class="app-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><img class="install-icon" src="assets/icon-192.png" width="72" height="72" alt="Kék Tanuló ikon, fehér T betűvel"><h2>Legyen kéznél a tudás.</h2><p>Tedd ki a Tanulót a telefonod kezdőképernyőjére.</p><button id="installButton" class="btn btn-start" type="button" hidden>App telepítése ↓</button><div id="installInstructions"><p><b>Android:</b> a böngésző menüjében válaszd az „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz” lehetőséget.</p><p><b>iPhone / iPad:</b> Safariban Megosztás → Főképernyőhöz adás.</p><p><b>Számítógép:</b> a böngésző címsorában vagy menüjében keresd a telepítési lehetőséget.</p></div><a class="btn btn-outline-forest w-100 mt-3" href="assets/icon-512.png" download="tanulo-ikon.png">Tanuló ikon letöltése ↓</a><a class="btn btn-outline-forest w-100 mt-2" href="https://github.com/AgnesGeller/tanulo/archive/refs/heads/main.zip">Alkalmazás forrásának letöltése ↓</a><p class="small-note mt-3">Telepítés után a kártyák internet nélkül is elérhetők, ha korábban már megnyitottad az appot. A céges jutalomhoz internetkapcsolat szükséges.</p></dialog>
+  <dialog id="rulesDialog" class="app-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><h2>Így működik a Tanuló</h2><p>Egy körben legfeljebb öt növényt kapsz. Mindegyiknél egy első válaszod és három újrapróbálkozásod van.</p><p>A helyes válasz azonnal lezárja a feladatot. A negyedik téves válasz után megmutatjuk a megoldást. Az ékezetek, szóközök és kis- vagy nagybetűk nem számítanak.</p><p><b>Szabad gyakorlás:</b> korlátlan, pénzkifizetés nélkül. A gyakorlójutalom és az eredmény csak ezen a böngészőn marad meg.</p><p><b>Céges jutalmazás:</b> bejelentkezés után, internetkapcsolattal. Növényenként napi egy lezárt alkalom, összesen legfeljebb tíz alkalom jutalmazható egy ciklusban. Az alapdíjak: 100, 20, 30, 40, 50, 60, 70, 80, 90, 100 Ft.</p><p>Az iroda módosíthatja az új feladatok díjait és indoklással új ciklust indíthat. A korábbi jutalmak és elszámolások megmaradnak.</p><p>A gyakorlási adatokat a böngésző tárolja. A céges válaszok, jutalmak és irodai műveletek a vállalati nyilvántartásba kerülnek. Saját eredményeidet és az irodai jogosultságú vezetők a céges elszámolást láthatják.</p></dialog>
+  <dialog id="adminDialog" class="app-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><h2 id="adminTitle">Dolgozó elszámolása</h2><form id="adminForm"><input id="adminUser" type="hidden"><label class="form-label" for="adminAction">Művelet</label><select id="adminAction" class="form-select mb-3"><option value="payout">Kifizetés rögzítése</option><option value="adjust">Egyedi jóváírás / korrekció</option><option value="reset">Új jutalmazási ciklus indítása</option><option value="override">Egyedi jutalomsorrend</option></select><div id="adminAmountWrap"><label class="form-label" for="adminAmount">Összeg (Ft)</label><input id="adminAmount" class="form-control mb-3" type="number" step="1" min="1" max="1000000" required></div><div id="adminRewardsWrap" hidden><label class="form-label" for="adminRewards">Tíz összeg, vesszővel elválasztva</label><input id="adminRewards" class="form-control mb-3" type="text"><p class="small-note">Üres mezővel az alapértelmezett jutalomsorrend áll vissza.</p></div><label class="form-label" for="adminNote">Indoklás / megjegyzés</label><textarea id="adminNote" class="form-control mb-3" rows="3" minlength="5" maxlength="400" required></textarea><p id="adminError" class="error-text" role="alert" hidden></p><button id="adminSubmit" class="btn btn-start" type="submit">Művelet rögzítése</button></form></dialog>
+  <div id="toast" class="app-toast" role="status" hidden></div><div id="celebration" class="celebration" aria-hidden="true"></div>
+  <noscript><p class="container mt-4">A Tanuló használatához engedélyezd a JavaScriptet a böngészőben.</p></noscript>
+</body>
+</html>

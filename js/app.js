@@ -1,0 +1,214 @@
+import { PLANTS } from './plants.js';
+import { REWARDS, MAX_ATTEMPTS, isCorrect, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
+import { LOGIN_NAMES, hasSession, login, logout, rpc } from './api.js';
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plantFor=id=>PLANTS.find(p=>p.id===id);
+const STORAGE='tanulo-practice-v1', ROUND_STORAGE='tanulo-round-v1';
+let practice={correct:0,rewards:0,progress:{},history:[],sound:true};
+let round=null, official=null, officeData=null, busy=false, audio=null, audioReady=false, installPrompt=null, swRegistration=null, activeView='home', toastTimer, reloadOnControllerChange=false;
+function readSaved() {
+  try {
+    const p=JSON.parse(localStorage.getItem(STORAGE)||'null');
+    if(p && Number.isInteger(p.correct)&&p.correct>=0&&Number.isInteger(p.rewards)&&p.rewards>=0) practice={...practice,...p,progress:p.progress&&typeof p.progress==='object'?p.progress:{},history:Array.isArray(p.history)?p.history.slice(0,40):[]};
+    const r=JSON.parse(localStorage.getItem(ROUND_STORAGE)||'null');
+    if(r && ['practice','paid'].includes(r.mode)&&Array.isArray(r.results)&&r.results.length<=5&&Array.isArray(r.queue)&&r.queue.every(id=>plantFor(id))&&(!r.current||plantFor(r.current.card_id))) round=r;
+  } catch { toast('A mentett gyakorlás nem olvasható. Új kört indíthatsz.'); }
+}
+function persist() {
+  try { localStorage.setItem(STORAGE,JSON.stringify(practice)); if(round) localStorage.setItem(ROUND_STORAGE,JSON.stringify(round)); else localStorage.removeItem(ROUND_STORAGE); }
+  catch { toast('A böngésző nem tudja menteni a gyakorlást. A céges eredményeket továbbra is a szerver őrzi.'); }
+}
+function toast(message) { clearTimeout(toastTimer); $('toast').textContent=message; $('toast').hidden=false; toastTimer=setTimeout(()=>$('toast').hidden=true,6500); }
+function showFeedback(message,wrong=false) { $('feedback').innerHTML=message; $('feedback').classList.toggle('wrong',wrong); $('feedback').hidden=false; }
+function setBusy(value) { busy=value; for(const id of ['startButton','anotherRound','submitAnswer','nextButton','loginSubmit','adminSubmit','retryNetworkButton']) $(id).disabled=value; }
+function showView(view) {
+  if(view==='office'&&official?.profile?.role!=='office') { location.hash='#home'; return; }
+  if(view==='play'&&!round?.current) { location.hash='#home'; return; }
+  if(view==='results'&&!round?.results?.length) { location.hash='#home'; return; }
+  activeView=view;
+  if(view==='home')renderHome();
+  document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==view);
+  document.querySelectorAll('.bottom-nav a').forEach(a=>{ const active=a.dataset.view===view; a.classList.toggle('active',active); if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current'); });
+  if(view==='cards') renderCards(); if(view==='progress') renderProgress(); if(view==='office') loadOffice(); if(view==='play') renderQuestion(); if(view==='results') renderResults();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function navigate(view) { if(location.hash===`#${view}`)showView(view); else location.hash=view; }
+function currentTotals() { return official?{correct:official.correct||0,rewards:official.balance||0}:practice; }
+function renderHome() {
+  const totals=currentTotals();$('homePlantCount').textContent=PLANTS.length;$('cardCount').textContent=`${PLANTS.length} TANULÓKÁRTYA`; $('homeCorrect').textContent=totals.correct; $('heroReward').innerHTML=`+${official?.rewards?.[0]??100} <small>Ft</small>`; $('homeLevel').textContent=levelFor(totals.correct).name;
+  $('modeNotice').textContent=official?`${official.profile.name} · Céges jutalmazás · ${formatMoney(official.balance)} elszámolásra vár`:'Szabad gyakorlás · A céges jutalmakhoz jelentkezz be.';
+  $('loginButton').hidden=Boolean(official); $('logoutButton').hidden=!hasSession(); $('officeNav').hidden=official?.profile.role!=='office';
+  $('startButton').firstChild.textContent=round?.current?'Kör folytatása ':'Tanulás indítása ';
+  $('soundButton').setAttribute('aria-pressed',String(practice.sound)); $('soundButton').querySelector('span').textContent=practice.sound?'Hang be':'Hang ki';
+}
+function careHTML(p) { return `<dl class="plant-facts"><div><dt>Fényigény</dt><dd>${esc(p.light)}</dd></div><div><dt>Vízigény</dt><dd>${esc(p.water)}</dd></div><div><dt>Várható méret</dt><dd>${esc(p.size)}</dd></div><div><dt>Virágzás</dt><dd>${esc(p.bloom)}</dd></div></dl><h3>Kertfenntartási teendő</h3><p>${esc(p.care)}</p><h3>Mire figyelj?</h3><p>${esc(p.health)}</p><p class="knowledge-quote">${esc(p.clue)}</p>${p.source?`<a class="text-button" href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">Szakmai forrás (RHS) ↗</a>`:''}`; }
+function renderCards() {
+  const term=normalizeAnswer($('plantSearch').value);
+  const filtered=PLANTS.filter(p=>normalizeAnswer(p.name+p.latin+p.aliases.join('')).includes(term));
+  $('plantGrid').innerHTML=filtered.map(p=>`<button class="plant-tile" type="button" data-plant="${p.id}" aria-label="${esc(p.name)} tanulókártyája"><img src="${p.image}" width="300" height="375" alt="${esc(p.name)}" loading="lazy"><span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p><span class="tile-cta">Kártya megnyitása ↗</span></button>`).join(''); $('noPlants').hidden=filtered.length>0;
+}
+function openPlant(id) {
+  const p=plantFor(id); if(!p)return;
+  $('cardDialogContent').innerHTML=`<div class="plant-detail-layout"><img class="plant-detail-image" src="${p.image}" alt="${esc(p.name)}"><div class="plant-detail-copy"><span class="tile-category">${esc(p.category)} / ${esc(p.task)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p><button id="flipCard" class="btn btn-outline-forest w-100" type="button" aria-expanded="false" aria-controls="plantBack">Kártya megfordítása ↻</button><div id="plantBack" hidden>${careHTML(p)}</div></div></div>`;
+  $('cardDialog').showModal();
+  $('flipCard').addEventListener('click',()=>{ const back=$('plantBack');back.hidden=!back.hidden; $('flipCard').setAttribute('aria-expanded',String(!back.hidden)); $('flipCard').textContent=back.hidden?'Kártya megfordítása ↻':'Leírás elrejtése ↻'; });
+}
+async function unlockAudio() {
+  if(!practice.sound)return;
+  try { const Context=window.AudioContext||window.webkitAudioContext; if(!Context)return; if(!audio)audio=new Context(); if(audio.state==='suspended')await audio.resume(); audioReady=audio.state==='running'; } catch { audioReady=false; }
+}
+function playSuccess() {
+  if(!practice.sound||!audioReady||!audio)return;
+  try { [523.25,659.25,783.99].forEach((frequency,i)=>{ const osc=audio.createOscillator(),gain=audio.createGain(); const start=audio.currentTime+i*.095; osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.12,start+.015);gain.gain.exponentialRampToValueAtTime(.001,start+.27);osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+.29); }); } catch { /* A vizuális sikerjelzés hangtól függetlenül működik. */ }
+}
+function celebrate() { if(matchMedia('(prefers-reduced-motion: reduce)').matches)return; $('celebration').innerHTML=Array.from({length:24},(_,i)=>`<i style="--x:${(i%2?-1:1)*(40+Math.random()*220)}px;--y:${Math.random()*280-100}px;--r:${Math.random()*700}deg;animation-delay:${Math.random()*.1}s"></i>`).join(''); setTimeout(()=>$('celebration').replaceChildren(),1400); }
+async function startRound() {
+  if(busy)return; await unlockAudio();
+  if(round?.current) {
+    if(round.mode==='paid' && (!official || round.userId!==official.profile.id)) { toast('A céges kör folytatásához az eredeti felhasználóval lépj be.');return; }
+    navigate('play'); return;
+  }
+  setBusy(true);
+  try {
+    const mode=official&&navigator.onLine?'paid':'practice';
+    const next={mode,userId:official?.profile.id||null,results:[],money:0,streak:0,best:0,queue:shuffle(PLANTS.map(p=>p.id)),current:null};
+    if(mode==='paid') { const result=await rpc('begin'); if(!result.challenge){toast('Mára minden elérhető jutalmazott növényt teljesítettél. Most szabadon gyakorolhatsz.');next.mode='practice';}else next.current={...result.challenge}; }
+    round=next; if(!round.current) practiceQuestion(); persist(); navigate('play');
+  } catch(err){toast(err.message);} finally{setBusy(false);renderHome();}
+}
+function practiceQuestion() { const id=round.queue.shift(); if(!id)return; round.current={id:crypto.randomUUID(),card_id:id,attempts:0,closed:false,correct:false,amount:rewardAt(practice.progress[id]?.rounds||0)}; }
+function renderQuestion() {
+  const q=round?.current,p=plantFor(q?.card_id); if(!p)return;
+  $('playMode').textContent=round.mode==='paid'?'Céges jutalmazás':'Szabad gyakorlás';
+  $('roundCount').textContent=`${Math.min(round.results.length+(q.closed?0:1),5)} / 5 feladat`;
+  $('roundMoney').textContent=formatMoney(round.money); $('streakLabel').textContent=round.streak>1?`${round.streak} helyes egymás után!`:'Minden felismerés számít.';
+  $('roundProgress').style.width=`${round.results.length*20}%`;document.querySelector('.round-track').setAttribute('aria-valuenow',round.results.length);
+  $('questionPhoto').src=p.image; $('questionLatin').textContent=p.latin;
+  $('questionReward').textContent=round.mode==='paid'?`Helyes válasz: +${formatMoney(q.amount)}`:`Gyakorlójutalom: +${formatMoney(q.amount)}`;
+  $('attemptDots').innerHTML=Array.from({length:MAX_ATTEMPTS},(_,i)=>`<span class="${i<q.attempts?'used':''}"></span>`).join('');
+  $('attemptText').textContent=q.closed?'Feladat lezárva':q.attempts?`Még ${MAX_ATTEMPTS-q.attempts} próbálkozásod maradt.`:'Első válasz + 3 újrapróbálkozás';
+  $('answerForm').hidden=q.closed; $('feedback').hidden=true; $('nextButton').hidden=!q.closed; $('answerDetails').hidden=!q.closed; $('retryNetworkButton').hidden=!q.pending; $('submitAnswer').disabled=Boolean(q.pending); $('answerInput').readOnly=Boolean(q.pending); $('answerInput').value='';
+  if(q.closed) {
+    showFeedback(q.correct?`<strong>Helyes! +${formatMoney(q.awarded||0)}</strong>${round.streak>=3?'Szép sorozat! ':''}${round.mode==='paid'?'A jutalmad jóváírva.':'Gyakorlójutalom – céges kifizetés nélkül.'}`:`<strong>Most tanultál valami újat.</strong>A helyes válasz: ${esc(p.name)}.`,!q.correct);
+    $('answerDetails').innerHTML=`<h2>${esc(p.name)}</h2><p>${esc(p.care)}</p><p><b>Mire figyelj?</b> ${esc(p.health)}</p>`;
+    $('nextButton').textContent=round.results.length>=5?'Kör eredménye →':'Következő növény →';
+  } else if(q.pending)showFeedback('A beküldés eredményét még ellenőrizni kell. Nyomd meg a „Beküldés ellenőrzése” gombot.');
+  else if(q.attempts)showFeedback(`<strong>Még nem ez az.</strong>Van még ${MAX_ATTEMPTS-q.attempts} próbálkozásod. Figyeld meg újra a növényt!`,true);
+}
+function recordClosed(correct,amount) {
+  const q=round.current; if(round.results.some(r=>r.id===q.id))return;
+  q.closed=true;q.correct=correct;q.awarded=amount;
+  round.results.push({id:q.id,card_id:q.card_id,correct,amount}); round.money+=amount; round.streak=correct?round.streak+1:0;round.best=Math.max(round.best,round.streak);
+  if(round.mode==='practice') {
+    const state=practice.progress[q.card_id]||{rounds:0,correct:0};state.rounds++;state.correct+=correct?1:0;practice.progress[q.card_id]=state;
+    practice.correct+=correct?1:0;practice.rewards+=amount;
+    practice.history.unshift({card_id:q.card_id,amount,created_at:new Date().toISOString(),kind:'practice'});practice.history=practice.history.slice(0,40);
+  }
+  persist();renderHome();
+  if(correct){playSuccess();celebrate(); if(navigator.vibrate&&practice.sound)navigator.vibrate([35,35,65]);}
+}
+async function submitAnswer(event) {
+  event?.preventDefault(); if(busy||!round?.current||round.current.closed)return;
+  await unlockAudio();const q=round.current;
+  const answer=q.pending?.answer||$('answerInput').value.trim();
+  if(!normalizeAnswer(answer)){toast('Írd be a növény magyar nevét.');return;}
+  setBusy(true);
+  try {
+    let result;
+    if(round.mode==='paid') {
+      if(!q.pending)q.pending={request_id:crypto.randomUUID(),challenge_id:q.id,answer};
+      persist();result=await rpc('answer',q.pending);q.pending=null;q.attempts=result.attempts;
+      if(result.closed)recordClosed(result.correct,result.awarded||0);
+      if(result.state)official=result.state;
+    } else { q.attempts++;const correct=isCorrect(answer,plantFor(q.card_id).aliases);result={closed:correct||q.attempts>=MAX_ATTEMPTS,correct};if(result.closed)recordClosed(correct,correct?q.amount:0); }
+    persist();renderQuestion();renderHome();
+    if(!result.closed){$('answerInput').focus({preventScroll:true});}
+    else $('nextButton').focus({preventScroll:true});
+  } catch(err){toast(err.message);renderQuestion();}finally{setBusy(false);$('submitAnswer').disabled=Boolean(q.pending);}
+}
+async function nextQuestion() {
+  if(busy||!round?.current?.closed)return;
+  if(round.results.length>=5){round.current=null;persist();navigate('results');return;}
+  setBusy(true);
+  try {
+    if(round.mode==='paid') { const data=await rpc('begin'); if(!data.challenge){round.current=null;persist();navigate('results');return;}round.current={...data.challenge}; }
+    else practiceQuestion();
+    persist();renderQuestion(); window.scrollTo({top:0,behavior:'instant'});
+  }catch(err){toast(err.message);}finally{setBusy(false);}
+}
+function renderResults() {
+  const correct=round.results.filter(r=>r.correct).length;
+  $('resultSummary').textContent=`${round.results.length} feladatból ${correct} helyes válasz${round.best>=3?` · Legjobb sorozat: ${round.best}`:''}.`;
+  $('resultMoney').textContent=`+${formatMoney(round.money)}`;
+  $('resultMoneyCaption').textContent=round.mode==='paid'?'Megszerezted. A céges jutalmad a nyilvántartásba került.':'Gyakorlójutalom. Céges jutalmakért jelentkezz be.';
+  $('resultPlants').innerHTML=round.results.map(r=>`<div class="result-plant ${r.correct?'':'missed'}"><img src="${plantFor(r.card_id).image}" alt="${esc(plantFor(r.card_id).name)}"><span aria-label="${r.correct?'helyes':'hibás'}">${r.correct?'✓':'↻'}</span></div>`).join('');
+}
+function renderProgress() {
+  const t=currentTotals(),level=levelFor(t.correct);
+  $('progressCaption').textContent=official?`${official.profile.name} · A céges eredményeidet a központi nyilvántartás őrzi.`:'A szabad gyakorlás eredménye ezen a készüléken marad meg.';
+  $('progressStats').innerHTML=`<div class="col-6 col-md-4 stat-cell"><strong>${t.correct}</strong><span>helyes válasz</span></div><div class="col-6 col-md-4 stat-cell"><strong class="gold">${formatMoney(t.rewards)}</strong><span>${official?'elszámolásra vár':'gyakorlójutalom'}</span></div><div class="col-12 col-md-4 stat-cell"><strong>${official?formatMoney(official.paid||0):String(PLANTS.length)}</strong><span>${official?'kifizetésként rögzítve':'tanulható növény'}</span></div>`;
+  $('levelPanel').innerHTML=`<p>JELENLEGI SZINTED</p><h2>${level.name}</h2><p>${Math.max(0,level.next-t.correct)} helyes válasz a következő mérföldkőig.</p><div class="level-track"><span style="width:${Math.min(100,t.correct/level.next*100)}%"></span></div>`;
+  $('progressList').innerHTML=PLANTS.map(p=>{const s=(official?official.progress?.find(x=>x.card_id===p.id):practice.progress[p.id])||{};const completed=official?s.completed||0:s.rounds||0;return `<div class="progress-row"><img src="${p.image}" alt="" loading="lazy"><div><b>${esc(p.name)}</b><small>${esc(p.latin)}</small></div><strong>${official?`${completed}/10 alkalom`:`${completed} gyakorlás`}</strong></div>`;}).join('');
+  $('rewardSchedule').innerHTML=(official?.rewards||REWARDS).map((n,i)=>`<div><small>${i+1}. alkalom</small><b>${formatMoney(n)}</b></div>`).join('');
+  const history=official?.history||practice.history;
+  $('historyList').innerHTML=history.length?history.map(row=>{const title=row.kind==='payout'?'Kifizetés':row.kind==='adjust'?'Irodai korrekció':plantFor(row.card_id)?.name||'Jutalom';return `<div class="history-row"><div>${esc(title)}<small>${dateLabel(row.created_at)}${row.note?` · ${esc(row.note)}`:''}</small></div><strong>${row.amount>0?'+':''}${formatMoney(row.amount)}</strong></div>`;}).join(''):'<p class="empty-state">Az első felismeréssel indul a történeted. Kezdj egy rövid kört!</p>';
+}
+function dateLabel(value){const date=new Date(value);return Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Budapest'}).format(date);}
+async function syncState(announce=false) {
+  if(!hasSession()){if(announce)toast('A gyakorlási eredmények ezen a készüléken naprakészek.');renderProgress();return;}
+  try{official=await rpc('state');renderHome();if(activeView==='progress')renderProgress();if(announce)toast('Az eredményeid naprakészek.');}
+  catch(err){if(!hasSession()){official=null;renderHome();}if(announce)toast(err.message);else $('connection').textContent=err.message;$('connection').hidden=false;}
+}
+async function loadOffice(){
+  if(official?.profile.role!=='office')return;
+  try{officeData=await rpc('office');officeData.members.sort((a,b)=>a.name.localeCompare(b.name,'hu'));$('officeMembers').innerHTML=officeData.members.map(m=>`<div class="office-member"><div><h2>${esc(m.name)}</h2><small>${m.correct} helyes · ${formatMoney(m.paid)} kifizetve</small><strong>${formatMoney(m.balance)} elszámolásra vár</strong>${m.custom_rewards?'<small>Egyedi jutalomsorrend</small>':''}</div><button class="btn btn-outline-forest" data-member="${m.id}" type="button">Kezelés →</button></div>`).join('');$('scheduleInputs').innerHTML=officeData.rewards.map((n,i)=>`<label>${i+1}. alkalom (Ft)<input name="reward${i}" class="form-control" type="number" min="0" max="10000" step="1" value="${n}" required></label>`).join('');}
+  catch(err){$('officeMembers').textContent=err.message;}
+}
+function adminActionChanged(){const action=$('adminAction').value;$('adminAmountWrap').hidden=['reset','override'].includes(action);$('adminAmount').required=!['reset','override'].includes(action);$('adminAmount').min=action==='adjust'?'-1000000':'1';$('adminRewardsWrap').hidden=action!=='override';}
+function openMember(id){const member=officeData?.members.find(m=>m.id===id);if(!member)return;$('adminUser').value=id;$('adminTitle').textContent=`${member.name} – elszámolás`;$('adminForm').reset();$('adminUser').value=id;$('adminAmount').value=member.balance>0?member.balance:'';$('adminRewards').value=(member.custom_rewards||[]).join(', ');$('adminError').hidden=true;adminActionChanged();$('adminDialog').showModal();}
+async function adminSubmit(event){event.preventDefault();if(busy)return;const action=$('adminAction').value;const amount=Number($('adminAmount').value);const note=$('adminNote').value.trim();if(note.length<5){toast('Írj legalább öt karakteres indoklást.');return;}const rewards=$('adminRewards').value.trim()?$('adminRewards').value.split(',').map(v=>Number(v.trim())):null;if(action==='override'&&rewards&&(!validRewards(rewards))){toast('Pontosan tíz egész összeget adj meg, 0 és 10 000 Ft között.');return;}if(action==='reset'&&!confirm('Új jutalmazási ciklus indul ennél a dolgozónál. A korábbi elszámolás megmarad. Folytatod?'))return;
+  const requestKey=JSON.stringify([action,$('adminUser').value,amount,note,rewards]);if(adminSubmit.lastKey!==requestKey){adminSubmit.lastKey=requestKey;adminSubmit.requestId=crypto.randomUUID();}setBusy(true);try{await rpc('admin',{action,user_id:$('adminUser').value,amount,note,rewards,request_id:adminSubmit.requestId});$('adminDialog').close();adminSubmit.lastKey=null;await loadOffice();await syncState();toast('Az irodai művelet rögzítve.');}catch(err){$('adminError').textContent=err.message;$('adminError').hidden=false;}finally{setBusy(false);}}
+function validRewards(list){return list.length===10&&list.every(n=>Number.isInteger(n)&&n>=0&&n<=10000);}
+function csvCell(v){let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`;}
+function exportOffice(){if(!officeData)return;const rows=[['Név','Helyes válasz','Megszerezve (Ft)','Kifizetve (Ft)','Egyenleg (Ft)'],...officeData.members.map(m=>[m.name,m.correct,m.earned,m.paid,m.balance])];const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='tanulo-elszamolas.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function install(){if(!installPrompt)return;await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installButton').hidden=true;}
+async function refreshApp(){
+  if(busy){toast('A folyamatban lévő művelet után tudsz frissíteni.');return;}
+  if(!navigator.onLine){toast('A frissítéshez internetkapcsolat szükséges.');return;}
+  persist();$('refreshButton').disabled=true;
+  try{if(swRegistration){
+      await swRegistration.update();
+      const installing=swRegistration.installing;
+      if(installing && installing.state!=='installed') await new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>reject(new Error('A frissítés még tart. Próbáld újra egy kicsit később.')),12000);
+        installing.addEventListener('statechange',()=>{
+          if(installing.state==='installed'){clearTimeout(timeout);resolve();}
+          if(installing.state==='redundant'){clearTimeout(timeout);reject(new Error('A frissítés nem sikerült.'));}
+        });
+      });
+      if(swRegistration.waiting){reloadOnControllerChange=true;swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}
+    }await syncState();location.reload();}catch{toast('A frissítés most nem sikerült. A mentett eredményeid megmaradtak.');}finally{$('refreshButton').disabled=false;}
+}
+function updateConnection(){if(!navigator.onLine){$('connection').hidden=false;$('connection').textContent='Nincs internetkapcsolat. A kártyákat és a szabad gyakorlást továbbra is használhatod.';}else{$('connection').hidden=true;}}
+function setupEvents(){
+  window.addEventListener('hashchange',()=>{const view=location.hash.slice(1);showView(['home','cards','play','results','progress','office'].includes(view)?view:'home');});
+  document.addEventListener('click',event=>{const opener=event.target.closest('[data-open]');if(opener)$(opener.dataset.open).showModal();const closer=event.target.closest('[data-close]');if(closer)closer.closest('dialog').close();const tile=event.target.closest('[data-plant]');if(tile)openPlant(tile.dataset.plant);const member=event.target.closest('[data-member]');if(member)openMember(member.dataset.member);});
+  document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}));
+  $('startButton').addEventListener('click',startRound);$('anotherRound').addEventListener('click',()=>{round=null;startRound();});$('answerForm').addEventListener('submit',submitAnswer);$('retryNetworkButton').addEventListener('click',submitAnswer);$('nextButton').addEventListener('click',nextQuestion);$('pauseButton').addEventListener('click',()=>{persist();navigate('home');renderHome();});$('plantSearch').addEventListener('input',renderCards);$('soundButton').addEventListener('click',async()=>{practice.sound=!practice.sound;persist();renderHome();if(practice.sound){await unlockAudio();playSuccess();}toast(practice.sound?'Hangjelzés bekapcsolva.':'Hangjelzés kikapcsolva.');});
+  $('zoomButton').addEventListener('click',()=>{$('zoomImage').src=$('questionPhoto').src;$('zoomDialog').showModal();});
+  $('loginForm').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;setBusy(true);$('loginError').hidden=true;try{const data=await login($('loginName').value,$('loginPin').value);official=data;$('loginPin').value='';$('loginDialog').close();if(round?.mode==='practice'){round=null;persist();}if(round?.mode==='paid'&&round.userId!==official.profile.id){round=null;persist();}renderHome();toast(`Szia, ${official.profile.name}! Indulhat a jutalmazott tanulás.`);}catch(err){$('loginError').textContent=err.message;$('loginError').hidden=false;}finally{setBusy(false);}});
+  $('logoutButton').addEventListener('click',async()=>{if(busy)return;await logout();official=null;officeData=null;$('officeMembers').replaceChildren();if(round?.mode==='paid'){round=null;persist();}renderHome();navigate('home');toast('Sikeresen kiléptél.');});
+  $('syncButton').addEventListener('click',()=>syncState(true));$('refreshButton').addEventListener('click',refreshApp);$('installButton').addEventListener('click',install);$('adminAction').addEventListener('change',adminActionChanged);$('adminForm').addEventListener('submit',adminSubmit);$('exportButton').addEventListener('click',exportOffice);
+  $('scheduleForm').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;const rewards=Array.from({length:10},(_,i)=>Number(event.target.elements[`reward${i}`].value));if(!validRewards(rewards)){toast('Tíz egész összeg szükséges 0 és 10 000 Ft között.');return;}setBusy(true);try{await rpc('schedule',{rewards,request_id:crypto.randomUUID()});await loadOffice();await syncState();toast('Az új jutalomsorrend mentve.');}catch(err){toast(err.message);}finally{setBusy(false);}});
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('installButton').hidden=false;});window.addEventListener('appinstalled',()=>{installPrompt=null;$('installButton').hidden=true;toast('A Tanuló telepítése sikerült.');});window.addEventListener('online',()=>{updateConnection();syncState();});window.addEventListener('offline',updateConnection);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist();});
+}
+async function init(){
+  $('loginName').innerHTML='<option value="">Válaszd ki a neved</option>'+LOGIN_NAMES.map(([slug,name])=>`<option value="${slug}">${name}</option>`).join('');
+  readSaved();setupEvents();renderHome();updateConnection();
+  if(hasSession()){await syncState();if(round?.mode==='paid'&&round.userId!==official?.profile.id){round=null;persist();}}
+  const initial=location.hash.slice(1);showView(['cards','progress','office','play','results'].includes(initial)?initial:'home');
+  if('serviceWorker' in navigator){try{swRegistration=await navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'});let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!reloadOnControllerChange)return;reloading=true;location.reload();});swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)toast('Új verzió érhető el. A Frissítés gombbal betöltheted.');});});}catch{toast('Az offline használat most nem kapcsolható be. Internetkapcsolattal továbbra is tanulhatsz.');}}
+}
+init();
