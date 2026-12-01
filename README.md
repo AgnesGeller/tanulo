@@ -4,7 +4,8 @@ Mobilra optimalizált, telepíthető tanulókártya-app Bootstrap CSS-sel és va
 
 ## Használat
 
-- **Tanulás indítása:** körönként legfeljebb öt növény; kép és latin név alapján magyar név begépelése.
+- **Feladatok a főoldalon:** megnyitás után rögtön feladat és jutalom látszik. Körönként legfeljebb öt feladat: növényfelismerés, mondatkiegészítés és három pár összekötése, váltakozva.
+- **Párosítás:** húzás vagy koppintás a növényre, majd a teendőre. Mindhárom helyes pár együtt egy jutalmat ér. A napi és tízalkalmas növényenkénti keret közös a három típusnál.
 - Egy első válasz és **három újrapróbálkozás**, összesen négy beküldés. A helyes válasz azonnal lezárja a feladatot.
 - Helyes válasznál háromhangú sikerjelzés, rövid vizuális visszajelzés és jutalom. A hang kikapcsolható; a csökkentett mozgás beállítását tiszteletben tartja.
 - Ékezet, kis-/nagybetű, szóköz és kötőjel nem számít; az elfogadott neveket előre rögzített lista tartalmazza.
@@ -35,7 +36,7 @@ A kilenc név kizárólag saját `@tanulo.diszkertek.hu` azonosítójú Supabase
 
 A meglévő GitHub Pages továbbra is a `main` ág gyökerét publikálja. Nincs új hosting, build vagy frontend framework.
 
-1. Új adatbázisban a **supabase/setup.sql** a teljes telepítő. A korábbi Tanuló-verzió frissítésére a **supabase/own-login.sql** szolgál. A kettő közül az adott állapothoz illőt kell futtatni. Csak `tanulo_private` és `public.tanulo_*` objektumok módosulnak.
+1. Új adatbázisban a **supabase/setup.sql** a teljes telepítő. A korábbi Tanuló-verzió frissítésére a **supabase/own-login.sql** szolgál. A kettő közül az adott állapothoz illőt kell futtatni. Saját belépéses Tanuló frissítésére a **supabase/mixed-tasks.sql** szolgál. Régi belépésnél előbb own-login.sql, majd mixed-tasks.sql. A setup.sql már mindent tartalmaz. Az own-login.sql fájlt ne futtasd újra a vegyes feladatok után, mert régebbi API-definíciót tartalmaz. Csak `tanulo_private` és `public.tanulo_*` objektumok módosulnak.
 2. A PIN-ek megadásához a tulajdonos a saját gépén futtatja:
 
 ```powershell
@@ -59,13 +60,15 @@ python -m http.server 8766 --bind 127.0.0.1
 Nyisd meg a http://127.0.0.1:8766 címet. A gyakorlás az adatbázis telepítése nélkül is használható, az éles jutalmazás addig nem elérhető.
 
 ```powershell
-node --test tests/domain.test.mjs tests/api.test.mjs
+npm test
 node --check js/app.js
 node --check js/api.js
 node --check sw.js
 ```
 
 ## Bővítés és frissítés
+
+A saját magyar mondatkiegészítések és párosítások a **js/tasks.js** fájlban találhatók. Tartalmi módosításkor a **supabase/mixed-tasks.sql** feladatlistáját is frissíteni kell; a teszt ellenőrzi a kliens és a szerver egyezését. A forrásjegyzék a **docs/tananyag-forrasok.md** fájlban van. A dolgozói felületen nincs angol hivatkozás. A feladat szerveroldali példánya tartalmazza a díjat és az elfogadott válaszokat; ezeket a böngésző nem módosíthatja.
 
 A tíz növény adatai a **js/plants.js** fájlban, a szerveroldali elfogadott válaszok a **supabase/setup.sql** kártyalistájában találhatók. Új kártyánál mindkét listát és a **sw.js** offline képlistáját frissíteni kell; a teszt ellenőrzi az egyezést. A növénytár az alkalmazás többi részének átírása nélkül bővíthető. Új kiadáskor növeld a service worker cache-verzióját és a lábléc verziószámát. A felhasználó a jól látható **Frissítés** gombbal töltheti be az új kiadást, a félbehagyott kört megőrizve.
 
@@ -76,3 +79,9 @@ A tíz fotó a tulajdonos által átadott **40 latin növény kép.odt** dokumen
 Kiegészítő szakmai források: [RHS – levendula](https://www.rhs.org.uk/plants/lavender/growing-guide), [RHS – nyáriorgona](https://www.rhs.org.uk/plants/buddleja/growing-guide), [RHS – aranycserje](https://www.rhs.org.uk/plants/forsythia/growing-guide).
 
 Minden favicon, PWA-ikon és megosztási előnézet a Tanuló saját kék négyzetes, fehér T betűs jelét használja.
+
+## A vegyes feladatok szerveres ellenőrzése
+
+A **supabase/verify-mixed.sql** saját Tanuló-identitással, egy visszavont tranzakción belül tesztel. Mindhárom típust, a megoldás nélküli feladatkiadást, az újrapróbálkozást, a díjhamisítás elutasítását, az ismételt beküldést és a közös tízes keretet vizsgálja. A teszt végén sem munkamenet, sem jutalom nem marad. A régi verify.sql már nem aktivál más alkalmazáshoz kapcsolt tagságot.
+
+A megosztott projekt más alkalmazásaihoz és a deployment beállításaihoz az 1.1.0 frissítés nem nyúl.
