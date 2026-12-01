@@ -1,8 +1,8 @@
 import { PLANTS } from './plants.js';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.0';
-import { mountMatching } from './matching.js?v=1.2.0';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.2';
+import { mountMatching } from './matching.js?v=1.2.2';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.0';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.2';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plantFor=id=>PLANTS.find(p=>p.id===id);
@@ -12,6 +12,7 @@ const roundSlot=(mode,userId,kind)=>[mode,mode==='paid'?userId:'local',kind].joi
 function validRound(r){return r&&['practice','paid'].includes(r.mode)&&Array.isArray(r.results)&&r.results.length<=5&&Array.isArray(r.queue)&&r.queue.every(id=>plantFor(id))&&(!r.current||plantFor(r.current.card_id));}
 function discardPaidRounds(){for(const key of Object.keys(savedRounds))if(savedRounds[key].mode==='paid')delete savedRounds[key];}
 let practice={correct:0,rewards:0,progress:{},history:[],sound:true};
+let installedThisVisit=false,installingApp=false;
 let round=null, official=null, officeData=null, busy=false, audio=null, audioReady=false, installPrompt=null, swRegistration=null, activeView='home', toastTimer, reloadOnControllerChange=false, loginAvailability=null, loginAvailabilityRequest=0;
 function readSaved() {
   try {
@@ -287,7 +288,35 @@ async function adminSubmit(event){event.preventDefault();if(busy)return;const ac
 function validRewards(list){return list.length===10&&list.every(n=>Number.isInteger(n)&&n>=0&&n<=10000);}
 function csvCell(v){let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`;}
 function exportOffice(){if(!officeData)return;const rows=[['Név','Helyes válasz','Megszerezve (Ft)','Kifizetve (Ft)','Egyenleg (Ft)'],...officeData.members.map(m=>[m.name,m.correct,m.earned,m.paid,m.balance])];const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='tanulo-elszamolas.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function install(){if(!installPrompt)return;await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installButton').hidden=true;}
+function installationDetails(){
+  const ua=navigator.userAgent||'',ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+  if(ios)return {steps:'Safariban nyisd meg a Tanulót. Koppints a Megosztás gombra, majd válaszd a „Főképernyőhöz adás” lehetőséget.',location:'A Tanuló a kék T ikonnal jelenik meg a főképernyőn.'};
+  if(android)return {steps:'A böngésző menüjében válaszd az „Alkalmazás telepítése” lehetőséget, majd erősítsd meg a telepítést.',location:'Telepítés után az alkalmazáslistában keresd a Tanuló kék T ikonját. Onnan a kezdőképernyőre is kiteheted.'};
+  const edge=/Edg\//.test(ua),chrome=/Chrome\//.test(ua);
+  if(edge)return {steps:'Edge-ben: ⋯ menü → További eszközök → Alkalmazások → Webhely telepítése alkalmazásként → Telepítés.',location:'Ha már telepítetted: edge://apps → Tanuló → Részletek. Itt teheted ki a Start menübe, a tálcára vagy az asztalra.'};
+  if(chrome)return {steps:'Chrome-ban: ⋮ menü → Átküldés, mentés és megosztás → Oldal telepítése alkalmazásként → Telepítés.',location:'Ha már telepítetted: chrome://apps → jobb kattintás a Tanulóra → Parancsikon létrehozása → Asztal. A kék T ikon az alkalmazáshoz tartozik.'};
+  return {steps:'A PC-s telepítéshez nyisd meg a Tanulót Chrome-ban vagy Edge-ben, majd kattints a „Telepítés” gombra.',location:'A telepített alkalmazást a böngésző alkalmazáslistájában találod. Innen asztali parancsikont is létrehozhatsz.'};
+}
+function updateInstallUI(){
+  const installed=installedThisVisit||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const details=installationDetails();
+  $('installDescription').textContent=installed?'A Tanuló már önálló alkalmazásként fut.':'Telepítsd a Tanulót, hogy a saját ikonjával, külön alkalmazásként indíthasd.';
+  $('installButton').hidden=installed||!installPrompt;$('installButton').disabled=installingApp;
+  $('installInstructions').hidden=installed||Boolean(installPrompt);$('installInstructions').textContent=details.steps;
+  $('installLocation').textContent=details.location;
+}
+function showInstallHelp(){updateInstallUI();if(!$('toolsDialog').open)$('toolsDialog').showModal();}
+async function install(){
+  if(installingApp)return;
+  if(!installPrompt){showInstallHelp();return;}
+  const prompt=installPrompt;installPrompt=null;installingApp=true;updateInstallUI();
+  try{
+    await prompt.prompt();const choice=await prompt.userChoice;
+    if(choice.outcome==='accepted'){if($('toolsDialog').open)$('toolsDialog').close();toast('A telepítést jóváhagytad. A böngésző befejezi az alkalmazás telepítését.');}
+    else {showInstallHelp();toast('A telepítést megszakítottad. A Tanulót továbbra is használhatod.');}
+  }catch{showInstallHelp();toast('A telepítőablak nem nyílt meg. A megjelenő lépésekkel a böngésző menüjéből telepítheted a Tanulót.');}
+  finally{installingApp=false;updateInstallUI();}
+}
 async function refreshApp(){
   if(busy){toast('A folyamatban lévő művelet után tudsz frissíteni.');return;}
   if(!navigator.onLine){toast('A frissítéshez internetkapcsolat szükséges.');return;}
@@ -310,7 +339,7 @@ function setupEvents(){
   $('answerInput').addEventListener('input',()=>{if(round?.current&&!round.current.pending){round.current.draft=$('answerInput').value;persist();}});
   document.querySelectorAll('[data-task-kind]').forEach(button=>button.addEventListener('click',()=>chooseTask(button.dataset.taskKind)));
   window.addEventListener('hashchange',()=>{const view=location.hash.slice(1);showView(['home','cards','play','results','progress','office'].includes(view)?view:'home');});
-  document.addEventListener('click',event=>{const opener=event.target.closest('[data-open]');if(opener){$(opener.dataset.open).showModal();if(opener.dataset.open==='loginDialog')updateLoginAvailability();}const closer=event.target.closest('[data-close]');if(closer)closer.closest('dialog').close();const tile=event.target.closest('[data-plant]');if(tile)openPlant(tile.dataset.plant);const member=event.target.closest('[data-member]');if(member)openMember(member.dataset.member);});
+  document.addEventListener('click',event=>{const opener=event.target.closest('[data-open]');if(opener){if(opener.dataset.open==='toolsDialog')install();else{$(opener.dataset.open).showModal();if(opener.dataset.open==='loginDialog')updateLoginAvailability();}}const closer=event.target.closest('[data-close]');if(closer)closer.closest('dialog').close();const tile=event.target.closest('[data-plant]');if(tile)openPlant(tile.dataset.plant);const member=event.target.closest('[data-member]');if(member)openMember(member.dataset.member);});
   document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}));
   $('taskRetry').addEventListener('click',async()=>{if(hasSession())await syncState();startRound();});$('cardsStartButton').addEventListener('click',startRound);$('anotherRound').addEventListener('click',()=>{round=null;startRound();});$('answerForm').addEventListener('submit',submitAnswer);$('retryNetworkButton').addEventListener('click',submitAnswer);$('nextButton').addEventListener('click',nextQuestion);$('plantSearch').addEventListener('input',renderCards);$('soundButton').addEventListener('click',async()=>{practice.sound=!practice.sound;persist();renderHome();if(practice.sound){await unlockAudio();playSuccess();}toast(practice.sound?'Hangjelzés bekapcsolva.':'Hangjelzés kikapcsolva.');});
   $('zoomButton').addEventListener('click',()=>{$('zoomImage').src=$('questionPhoto').src;$('zoomDialog').showModal();});
@@ -321,7 +350,7 @@ function setupEvents(){
   $('sessionAction').addEventListener('click',()=>{if(hasSession())signOut();else {$('loginDialog').showModal();updateLoginAvailability();}});
   $('syncButton').addEventListener('click',()=>syncState(true));$('refreshButton').addEventListener('click',refreshApp);$('installButton').addEventListener('click',install);$('adminAction').addEventListener('change',adminActionChanged);$('adminForm').addEventListener('submit',adminSubmit);$('exportButton').addEventListener('click',exportOffice);
   $('scheduleForm').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;const rewards=Array.from({length:10},(_,i)=>Number(event.target.elements[`reward${i}`].value));if(!validRewards(rewards)){toast('Tíz egész összeg szükséges 0 és 10 000 Ft között.');return;}setBusy(true);try{await rpc('schedule',{rewards,request_id:crypto.randomUUID()});await loadOffice();await syncState();toast('Az új jutalomsorrend mentve.');}catch(err){toast(err.message);}finally{setBusy(false);}});
-  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('installButton').hidden=false;});window.addEventListener('appinstalled',()=>{installPrompt=null;$('installButton').hidden=true;toast('A Tanuló telepítése sikerült.');});window.addEventListener('online',()=>{updateConnection();syncState();});window.addEventListener('offline',updateConnection);
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;updateInstallUI();});window.addEventListener('appinstalled',()=>{installPrompt=null;installedThisVisit=true;updateInstallUI();toast('A Tanuló telepítése sikerült.');});window.addEventListener('online',()=>{updateConnection();syncState();});window.addEventListener('offline',updateConnection);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist();});
 }
 async function init(){

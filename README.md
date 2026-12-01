@@ -88,3 +88,9 @@ A megosztott projekt más alkalmazásaihoz és a deployment beállításaihoz az
 
 
 A **supabase/verify-task-choice.sql** visszavont tranzakcióban ellenőrzi a közvetlen típusválasztást, a félbehagyott feladat visszaadását, a próbálkozásmegőrzést és a közös napi keretet. Típusonként legfeljebb egy nyitott feladat lehet, egymástól különböző növényekkel. Ugyanazon növény kerete nem többszöröződik meg a választógomboktól. A szerver a felhasználó sorzárával és két egyedi indexszel védi a párhuzamos kiadást.
+
+## Alkalmazás telepítése
+
+A Telepítés gomb az elérhető böngészős telepítőt közvetlenül indítja. Ha a böngésző nem ad ilyen eseményt, a használt készülékhez és böngészőhöz tartozó telepítési lépéseket mutatja. Külön ikon- vagy forráskódletöltés nincs a dolgozói felületen. Az app telepítése és az asztali parancsikon megjelenése eltérő böngészős lépés lehet; a felület nem ígér automatikus asztali ikont.
+
+PC-s ellenőrző források: [Chrome telepítés és parancsikon](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=hu), [Edge telepítés és parancsikon](https://support.microsoft.com/en-gb/edge/install-manage-or-uninstall-apps-in-microsoft-edge).
