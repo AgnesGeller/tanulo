@@ -4,7 +4,7 @@
     "stage": "profiles",
     "pagesRead": 20,
     "pagesTotal": 20,
-    "plantsRead": 2,
+    "plantsRead": 3,
     "plantsTotal": 1526,
     "missing": [],
     "complete": false
@@ -109,6 +109,56 @@
       "sourceUrl": "https://webshop.newgarden.hu/fargesia-asian-wonder-nb0000000000002",
       "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/fargesia-asian-wonder1.jpg",
       "image": "assets/newgarden/ng-af8bcb29b103d5fd.jpg"
+    },
+    {
+      "id": "ng-bb151b7b30a5aad2",
+      "name": "Törpebambusz",
+      "latin": "Pleioblastus pumilus",
+      "facts": [
+        {
+          "label": "Fényigény",
+          "value": "Napra vagy félárnyékba"
+        },
+        {
+          "label": "Vízigény",
+          "value": "Vízigényes"
+        },
+        {
+          "label": "Várható magasság",
+          "value": "0.5-1 m"
+        },
+        {
+          "label": "Szélesség",
+          "value": "0.5-1 m"
+        },
+        {
+          "label": "Télállóság",
+          "value": "Hazánkban teljesen télálló"
+        },
+        {
+          "label": "USDA télállósági zóna",
+          "value": "6"
+        },
+        {
+          "label": "Téli lombtartás",
+          "value": "Örökzöld"
+        },
+        {
+          "label": "Lombszín",
+          "value": "Zöld"
+        },
+        {
+          "label": "Talajigény (pH)",
+          "value": "Nincs határozott talaj-ph igénye"
+        },
+        {
+          "label": "Elsődleges felhasználás",
+          "value": "Talajtakaró"
+        }
+      ],
+      "sourceUrl": "https://webshop.newgarden.hu/pleioblastus-pumilus-nb0000000000030",
+      "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/pleioblastus-pumilus.jpg",
+      "image": "assets/newgarden/ng-bb151b7b30a5aad2.jpg"
     }
   ]
 }

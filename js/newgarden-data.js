@@ -218,5 +218,77 @@ export const NEW_GARDEN_PLANTS = [
       "örökzöld"
     ],
     "source": "newgarden"
+  },
+  {
+    "id": "ng-bb151b7b30a5aad2",
+    "name": "Törpebambusz",
+    "latin": "Pleioblastus pumilus",
+    "aliases": [
+      "Törpebambusz"
+    ],
+    "category": "Növényismeret",
+    "image": "assets/newgarden/ng-bb151b7b30a5aad2.jpg",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra vagy félárnyékba"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "0.5-1 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "0.5-1 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "6"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Örökzöld"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Nincs határozott talaj-ph igénye"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Talajtakaró"
+      }
+    ],
+    "description": [
+      "Napos és félárnyékos helyre is ültethető. Vízigényes növény.",
+      "Várható kifejlett magassága 0.5-1 m. Szélessége 0.5-1 m.",
+      "Lombtartása örökzöld. Lombszíne zöld."
+    ],
+    "light": "Napra vagy félárnyékba",
+    "water": "Vízigényes",
+    "size": "0.5-1 m",
+    "bloom": "",
+    "care": "Fényigény: Napra vagy félárnyékba. Vízigény: Vízigényes. Várható magasság: 0.5-1 m. Szélesség: 0.5-1 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 6. Téli lombtartás: Örökzöld. Lombszín: Zöld. Talajigény (pH): Nincs határozott talaj-ph igénye. Elsődleges felhasználás: Talajtakaró.",
+    "health": "",
+    "clue": "Fényigény: Napra vagy félárnyékba. · Vízigény: Vízigényes. · Várható magasság: 0.5-1 m.",
+    "gap": [
+      "A növény télen is megtartja lombját: ___ növény.",
+      [
+        "örökzöld"
+      ],
+      "örökzöld"
+    ],
+    "source": "newgarden"
   }
 ];
