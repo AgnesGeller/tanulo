@@ -146,5 +146,77 @@ export const NEW_GARDEN_PLANTS = [
       "tarka"
     ],
     "source": "newgarden"
+  },
+  {
+    "id": "ng-af8bcb29b103d5fd",
+    "name": "Törpebambusz",
+    "latin": "Fargesia 'Asian Wonder'",
+    "aliases": [
+      "Törpebambusz"
+    ],
+    "category": "Növényismeret",
+    "image": "assets/newgarden/ng-af8bcb29b103d5fd.jpg",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra vagy félárnyékba"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "2-3 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "1-1.5 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "6b"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Örökzöld"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Nincs határozott talaj-pH igénye"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Szoliter"
+      }
+    ],
+    "description": [
+      "Napos és félárnyékos helyre is ültethető. Vízigényes növény.",
+      "Várható kifejlett magassága 2-3 m. Szélessége 1-1.5 m.",
+      "Lombtartása örökzöld. Lombszíne zöld."
+    ],
+    "light": "Napra vagy félárnyékba",
+    "water": "Vízigényes",
+    "size": "2-3 m",
+    "bloom": "",
+    "care": "Fényigény: Napra vagy félárnyékba. Vízigény: Vízigényes. Várható magasság: 2-3 m. Szélesség: 1-1.5 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 6b. Téli lombtartás: Örökzöld. Lombszín: Zöld. Talajigény (pH): Nincs határozott talaj-pH igénye. Elsődleges felhasználás: Szoliter.",
+    "health": "",
+    "clue": "Fényigény: Napra vagy félárnyékba. · Vízigény: Vízigényes. · Várható magasság: 2-3 m.",
+    "gap": [
+      "A növény télen is megtartja lombját: ___ növény.",
+      [
+        "örökzöld"
+      ],
+      "örökzöld"
+    ],
+    "source": "newgarden"
   }
 ];

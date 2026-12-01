@@ -4,7 +4,7 @@
     "stage": "profiles",
     "pagesRead": 20,
     "pagesTotal": 20,
-    "plantsRead": 1,
+    "plantsRead": 2,
     "plantsTotal": 1526,
     "missing": [],
     "complete": false
@@ -59,6 +59,56 @@
       "sourceUrl": "https://webshop.newgarden.hu/pleioblastus-chino-tsuboi-nb0000000000025",
       "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/pleioblastus-shibu-tsuboii.jpg",
       "image": "assets/newgarden/ng-6988a685451bb32c.jpg"
+    },
+    {
+      "id": "ng-af8bcb29b103d5fd",
+      "name": "Törpebambusz",
+      "latin": "Fargesia 'Asian Wonder'",
+      "facts": [
+        {
+          "label": "Fényigény",
+          "value": "Napra vagy félárnyékba"
+        },
+        {
+          "label": "Vízigény",
+          "value": "Vízigényes"
+        },
+        {
+          "label": "Várható magasság",
+          "value": "2-3 m"
+        },
+        {
+          "label": "Szélesség",
+          "value": "1-1.5 m"
+        },
+        {
+          "label": "Télállóság",
+          "value": "Hazánkban teljesen télálló"
+        },
+        {
+          "label": "USDA télállósági zóna",
+          "value": "6b"
+        },
+        {
+          "label": "Téli lombtartás",
+          "value": "Örökzöld"
+        },
+        {
+          "label": "Lombszín",
+          "value": "Zöld"
+        },
+        {
+          "label": "Talajigény (pH)",
+          "value": "Nincs határozott talaj-pH igénye"
+        },
+        {
+          "label": "Elsődleges felhasználás",
+          "value": "Szoliter"
+        }
+      ],
+      "sourceUrl": "https://webshop.newgarden.hu/fargesia-asian-wonder-nb0000000000002",
+      "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/fargesia-asian-wonder1.jpg",
+      "image": "assets/newgarden/ng-af8bcb29b103d5fd.jpg"
     }
   ]
 }
