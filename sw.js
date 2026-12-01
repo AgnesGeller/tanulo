@@ -1,4 +1,4 @@
-const CACHE='tanulo-v1.0.0-5';
+const CACHE='tanulo-v1.0.1';
 const SCOPE=new URL('./',self.location.href).href;
 const FILES=['./','index.html','favicon.ico','css/style.css','js/app.js','js/api.js','js/domain.js','js/plants.js','manifest.webmanifest','assets/vendor/bootstrap.min.css','assets/diszkertek-logo.png','assets/favicon.svg','assets/icon-32.png','assets/icon-180.png','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/share.png',...['pyracantha','taxus','hedera','ligustrum','hosta','hemerocallis','spiraea','forsythia','lavandula','buddleja'].map(id=>`assets/plants/${id}.jpg`)];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(new URL(path,SCOPE).href,{cache:'reload'}))))));

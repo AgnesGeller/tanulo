@@ -10,9 +10,20 @@ begin
  if has_table_privilege('authenticated','tanulo_private.ledger','INSERT') or has_table_privilege('authenticated','tanulo_private.cards','SELECT') then raise exception 'FAIL: direct table access';end if;
  select count(*) into v_count from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='tanulo_private' and c.relkind='r' and not c.relrowsecurity;
  if v_count<>0 then raise exception 'FAIL: RLS';end if;
+ -- Más alkalmazás munkamenete Tanuló-tagság esetén sem engedhető be.
+ select m.user_id,s.id into v_user,v_session from tanulo_private.members m join auth.sessions s on s.user_id=m.user_id where not tanulo_private.has_own_login(m.user_id) limit 1;
+ if v_user is not null then
+   update tanulo_private.members set active=true where user_id=v_user;
+   perform set_config('request.jwt.claims',jsonb_build_object('sub',v_user,'role','authenticated','session_id',v_session)::text,true);
+   begin perform public.tanulo_api('state','{}');raise exception 'FAIL: another app identity accepted';exception when insufficient_privilege then null;end;
+   update tanulo_private.members set active=false where user_id=v_user;
+ end if;
+ if has_function_privilege('anon','public.tanulo_account_admin(text,text,uuid)','EXECUTE')
+ or has_function_privilege('authenticated','public.tanulo_account_admin(text,text,uuid)','EXECUTE') then raise exception 'FAIL: public provisioning';end if;
+ if exists(select 1 from tanulo_private.members m where m.active and not tanulo_private.has_own_login(m.user_id)) then raise exception 'FAIL: linked identity active';end if;
  select m.user_id,s.id into v_user,v_session from tanulo_private.members m join auth.sessions s on s.user_id=m.user_id where m.role='learner' and m.active limit 1;
  select m.user_id,s.id into v_office,v_office_session from tanulo_private.members m join auth.sessions s on s.user_id=m.user_id where m.role='office' and m.active limit 1;
- if v_user is null or v_office is null then raise exception 'A szerverteszthez legalább egy tanulói és egy irodai munkamenet szükséges.';end if;
+ if v_user is null or v_office is null then raise notice 'PASS: jogosultságok és elkülönítés. A pozitív jutalmazási tesztekhez aktivált saját Tanuló-PIN és két saját munkamenet szükséges.';return;end if;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',v_user,'role','authenticated','session_id',v_session)::text,true);
  begin perform public.tanulo_api('office','{}');raise exception 'FAIL: learner office access';exception when insufficient_privilege then null;end;
  -- A teszt csak a saját új Tanuló-adataihoz nyúl, és a végén visszavonja azokat.

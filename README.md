@@ -20,17 +20,35 @@ A céges mód Supabase-belépéshez és internethez kötött. Növényenként, d
 
 Az irodai kifizetés gomb **kifizetés megtörténtét rögzíti**, nem végez banki átutalást. A ciklus újraindítása nem töröl pénzügyi előzményt. A nyilvántartás nem helyettesíti a vállalkozás bér- vagy könyvelési elszámolását.
 
-## Telepítés – a tulajdonos végzi
+## Saját Tanuló-belépés és a tulajdonos PIN-jei
 
-Nincs build, csomagtelepítés vagy fizetős új szolgáltatás. A fejlesztési ellenőrzésekhez használt Node.js nem az alkalmazás futtatási függősége.
+A kilenc név kizárólag saját `@tanulo.diszkertek.hu` azonosítójú Supabase Auth-fiókkal léphet be. Más alkalmazás fiókját sem a frontend, sem a szerver nem fogadja el. A `tanulo_private.login_accounts` táblában a név, a saját Auth-azonosító és az aktiválás állapota szerepel; a PIN itt sem tárolódik. A PIN ellenőrzését és biztonságos tárolását a Supabase Auth végzi.
 
-1. A GitHub Pages a `main` ág gyökérkönyvtárát szolgálja ki. A repositoryban nincs automatikus deploymentet végző workflow.
-2. A céges módhoz előbb a Kassza Supabase-projekt SQL Editorában futtasd a **supabase/setup.sql** fájlt. Kizárólag az új `tanulo_private` sémát és a `public.tanulo_api` végpontot kezeli. A meglévő appokhoz nem nyúl. Nem kell új sémát kitenni a Data API-ba.
-3. Gyula és Zoltán fiókját a Supabase Dashboard **Authentication → Users → Add user → Create new user** felületén hozd létre: `gyula@tanulo.diszkertek.hu`, `zoltan@tanulo.diszkertek.hu`. Mindkettő egyedi, külön átadott jelszót kapjon (lehetőleg legalább 8 karakter); az e-mail megerősítését az adminisztrátor igazolja a létrehozáskor. Ezek belső bejelentkezési azonosítók, nem levelezésre használt címek. A setup.sql ezután ismét futtatható, hogy felvegye a két új fiókot is.
-4. A másik hét név a már meglévő Munkalap-fiók PIN-kódjával lép be. A Tanuló nem változtatja meg a jelszavukat. Csak Ági és Tamás kap Tanuló-irodai szerepet; ez nem érinti a többi alkalmazás szerepköreit.
-5. Szerverellenőrzés: a **supabase/verify.sql** tranzakcióban ellenőrzi a jogosultságokat, a négyszeri beküldést, a dupla jóváírás védelmét, a napi és tízalkalmas korlátot, az új ciklust és az adminisztrációt. A végén ROLLBACK-kel eltávolítja a tesztmódosításokat. Legalább egy tanulónak és egy irodai felhasználónak legyen már Supabase-munkamenete.
+**A PIN-eket kizárólag a tulajdonos adja meg. Nincs generált, alapértelmezett vagy közös PIN.** A kód legalább 6 számjegy legyen. PIN megadása és adminisztrátori aktiválás nélkül a név inaktív marad; ezt a belépési ablak a név kiválasztása után érthetően jelzi. A szabad gyakorlás továbbra is használható.
 
-A publikus Supabase-kulcs szándékosan frontendbe való publishable kulcs; önmagában nem ad táblajogosultságot. Service role kulcs, jelszó vagy más titok nem kerül a kódba. Az RPC a szerveroldali tagságból ellenőrzi a szerepet, minden hívásnál ellenőrzi a bejelentkezést és a munkamenet meglétét, zárolással sorosítja a felhasználó pénzügyi műveleteit, és idempotens beküldést használ. A privát táblák RLS-védelemmel és közvetlen klienshozzáférés nélkül készülnek. A böngészőből küldött jutalomösszeget, találatszámot és jogosultságot nem fogadja el.
+- A régi összekapcsolások a Tanuló saját tagsági táblájában inaktívvá válnak. A kapcsolódó régi fiókokhoz, jelszavakhoz és más alkalmazás adataihoz nem nyúlunk.
+- Ági és Tamás irodai szerepe kizárólag a saját Tanuló-fiókjuk aktiválása után működik.
+- Az új munkamenet a `tanulo-session-v2` helyi kulcsot használja. A Tanuló korábbi v1 munkamenete nem kerül át. Más alkalmazás böngészőbeli adata nem módosul.
+- A kilépés azonnal törli a saját helyi munkamenetet. A központi kérés `scope=local`, így csak ezt a Tanuló-munkamenetet zárja le.
+
+## Adatbázis telepítése és PIN-ek megadása
+
+A meglévő GitHub Pages továbbra is a `main` ág gyökerét publikálja. Nincs új hosting, build vagy frontend framework.
+
+1. Új adatbázisban a **supabase/setup.sql** a teljes telepítő. A korábbi Tanuló-verzió frissítésére a **supabase/own-login.sql** szolgál. A kettő közül az adott állapothoz illőt kell futtatni. Csak `tanulo_private` és `public.tanulo_*` objektumok módosulnak.
+2. A PIN-ek megadásához a tulajdonos a saját gépén futtatja:
+
+```powershell
+powershell -NoProfile -File .\scripts\set-tanulo-pins.ps1
+```
+
+A beállító rejtett bevitellel kéri a projekt `service_role` admin-kulcsát, majd a tulajdonos által választott PIN-eket, kétszeri megerősítéssel. A kulcsot és a PIN-eket nem írja ki és nem menti fájlba. Üres PIN-nel egy név kihagyható. A már aktív fiókok PIN-jét nem változtatja meg. Egyetlen név külön is beállítható például `-LoginName gyula` paraméterrel.
+
+A beállító kizárólag a kilenc felsorolt saját Tanuló-azonosítót kezelheti. Nem használ és nem hoz létre közös belépőt. A PIN-t a hivatalos Auth Admin API-val adja át, és a fiókot csak ezután aktiválja. Az aktiváló RPC-t sem névtelen látogató, sem bejelentkezett dolgozó nem hívhatja; csak `service_role` használhatja. Nincs nyilvános fióklétrehozó Edge Function. Az admin-kulcsot **ne írd frontendkódba, GitHubra vagy chatbe**.
+
+3. **supabase/verify.sql**: tranzakciós ellenőrzés, végén ROLLBACK. Ellenőrzi a jogosultságokat és a más alkalmazásból érkező belépés kizárását. A tényleges belépéshez és a pozitív jutalmazási tesztekhez aktivált saját PIN-ek és saját Tanuló-munkamenetek szükségesek; ezek hiányát a teszt külön jelzi.
+
+A frontend csak publikus Supabase-kulcsot tartalmaz. Minden pénzügyi döntés szerveroldali, a saját tagság és a saját Auth-azonosság ellenőrzésével. A privát táblák RLS-védelemmel és közvetlen klienshozzáférés nélkül működnek.
 
 ## Helyi indítás és ellenőrzés
 
@@ -41,7 +59,7 @@ python -m http.server 8766 --bind 127.0.0.1
 Nyisd meg a http://127.0.0.1:8766 címet. A gyakorlás az adatbázis telepítése nélkül is használható, az éles jutalmazás addig nem elérhető.
 
 ```powershell
-node --test tests/domain.test.mjs
+node --test tests/domain.test.mjs tests/api.test.mjs
 node --check js/app.js
 node --check js/api.js
 node --check sw.js

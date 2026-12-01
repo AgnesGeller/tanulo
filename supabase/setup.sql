@@ -99,21 +99,6 @@ insert into tanulo_private.cards(id,display_name,answers) values
 ('buddleja','Nyáriorgona',array['nyáriorgona','illatos nyáriorgona','nyári orgona'])
 on conflict(id) do update set display_name=excluded.display_name,answers=excluded.answers;
 
--- Csak a kért kilenc név, meglévő belépési adatokkal. Új auth-fiókot ez a fájl nem hoz létre.
-insert into tanulo_private.members(user_id,display_name,role)
-select u.id,n.display_name,n.role from auth.users u join (values
- ('adam@munkalap.diszkertek.hu','Ádám','learner'),
- ('agi@munkalap.diszkertek.hu','Ági','office'),
- ('attila@munkalap.diszkertek.hu','Attila','learner'),
- ('bendeguz@munkalap.diszkertek.hu','Bendegúz','learner'),
- ('gabor@munkalap.diszkertek.hu','Gábor','learner'),
- ('gyula@tanulo.diszkertek.hu','Gyula','learner'),
- ('mark@munkalap.diszkertek.hu','Márk','learner'),
- ('tamas@munkalap.diszkertek.hu','Tamás','office'),
- ('zoltan@tanulo.diszkertek.hu','Zoltán','learner')
-) as n(email,display_name,role) on lower(u.email)=n.email
-on conflict(user_id) do nothing;
-
 create or replace function tanulo_private.normalized(p_text text) returns text
 language sql immutable strict set search_path='' as $$
 select regexp_replace(translate(lower(trim(p_text)),'áéíóöőúüű','aeiooouuu'),'[^a-z0-9]','','g');
@@ -134,6 +119,104 @@ $$;
 
 -- Az egyetlen írható belépési pont. A jogosultság, a feladat, a próbálkozás és az összeg
 -- ellenőrzése itt történik, a böngésző által küldött eredményt soha nem fogadjuk el.
+-- Tanuló 1.0.1: saját, adminisztrátor által aktivált belépések.
+-- Kizárólag tanulo_private és public.tanulo_* objektumokat módosít.
+-- A meglévő auth-fiókok jelszavát, munkamenetét és más alkalmazás adatait nem módosítja.
+
+create table if not exists tanulo_private.login_accounts (
+  login_name text primary key check (login_name in ('adam','agi','attila','bendeguz','gabor','gyula','mark','tamas','zoltan')),
+  display_name text not null,
+  role text not null check (role in ('learner','office')),
+  auth_user_id uuid unique,
+  active boolean not null default false,
+  activated_at timestamptz,
+  check (not active or auth_user_id is not null)
+);
+alter table tanulo_private.login_accounts enable row level security;
+revoke all on tanulo_private.login_accounts from public,anon,authenticated;
+grant usage on schema tanulo_private to service_role;
+insert into tanulo_private.login_accounts(login_name,display_name,role) values
+('adam','Ádám','learner'),('agi','Ági','office'),('attila','Attila','learner'),
+('bendeguz','Bendegúz','learner'),('gabor','Gábor','learner'),('gyula','Gyula','learner'),
+('mark','Márk','learner'),('tamas','Tamás','office'),('zoltan','Zoltán','learner')
+on conflict(login_name) do nothing;
+
+-- A korábbi összekapcsolás csak a Tanuló saját tagsági táblájában szűnik meg.
+-- Az előzményeket megőrizzük; más alkalmazás fiókjait nem töröljük és nem módosítjuk.
+update tanulo_private.members m set active=false
+where m.active and not exists (
+ select 1 from tanulo_private.login_accounts a where a.auth_user_id=m.user_id and a.active
+);
+
+create or replace function tanulo_private.has_own_login(p_user_id uuid) returns boolean
+language sql stable security invoker set search_path='' as $$
+select exists (
+ select 1 from tanulo_private.login_accounts a join auth.users u on u.id=a.auth_user_id
+ where a.auth_user_id=p_user_id and a.active
+ and u.email=a.login_name||'@tanulo.diszkertek.hu'
+ and u.raw_app_meta_data->'tanulo_managed'='true'::jsonb
+);
+$$;
+revoke all on function tanulo_private.has_own_login(uuid) from public,anon,authenticated;
+
+-- Nyilvános, nem érzékeny készenléti jelzés: kizárólag egy logikai értéket ad vissza.
+-- Nem ellenőriz PIN-t, nem ad ki azonosítót, szerepet vagy személyes eredményt.
+create or replace function tanulo_private.login_ready(p_login_name text) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from tanulo_private.login_accounts a
+ where a.login_name=p_login_name and a.active and tanulo_private.has_own_login(a.auth_user_id));
+$$;
+create or replace function public.tanulo_login_ready(p_login_name text) returns boolean
+language sql security invoker set search_path='' as $$ select tanulo_private.login_ready(p_login_name); $$;
+revoke all on function tanulo_private.login_ready(text) from public;
+revoke all on function public.tanulo_login_ready(text) from public;
+grant usage on schema tanulo_private to anon;
+grant execute on function tanulo_private.login_ready(text) to anon,authenticated;
+grant execute on function public.tanulo_login_ready(text) to anon,authenticated;
+
+-- Kizárólag helyi adminisztrációhoz, service_role hitelesítéssel használható.
+-- A PIN-t ez a függvény nem kapja meg és nem tárolja.
+create or replace function tanulo_private.account_admin(p_action text,p_login_name text,p_user_id uuid default null) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare v_account tanulo_private.login_accounts;v_user auth.users;
+begin
+ if auth.role() is distinct from 'service_role' then raise exception 'Ehhez rendszergazdai hitelesítés szükséges.' using errcode='42501';end if;
+ select * into v_account from tanulo_private.login_accounts where login_name=p_login_name for update;
+ if not found then raise exception 'Ismeretlen Tanuló-név.';end if;
+ select * into v_user from auth.users where email=v_account.login_name||'@tanulo.diszkertek.hu';
+ if p_action='status' then
+   if v_user.id is not null and v_user.raw_app_meta_data->'tanulo_managed' is distinct from 'true'::jsonb then
+     raise exception 'Ez a Tanuló-azonosító már foglalt; a meglévő fiókhoz nem nyúltunk.';
+   end if;
+   return jsonb_build_object('name',v_account.display_name,'active',v_account.active,
+     'user_id',v_user.id,'has_pin',coalesce(v_user.encrypted_password,'')<>'');
+ end if;
+ if p_action<>'activate' then raise exception 'Ismeretlen adminisztrációs művelet.';end if;
+ if v_user.id is null or v_user.id is distinct from p_user_id
+ or v_user.raw_app_meta_data->'tanulo_managed' is distinct from 'true'::jsonb then
+   raise exception 'Csak az adott névhez tartozó saját Tanuló-fiók aktiválható.';
+ end if;
+ if coalesce(v_user.encrypted_password,'')='' or v_user.email_confirmed_at is null then
+   raise exception 'Az aktiváláshoz előbb a tulajdonos által megadott PIN-t kell beállítani.';
+ end if;
+ if v_account.auth_user_id is not null and v_account.auth_user_id<>v_user.id then
+   raise exception 'Ez a Tanuló-név már másik saját fiókhoz tartozik.';
+ end if;
+ insert into tanulo_private.members(user_id,display_name,role,active)
+ values(v_user.id,v_account.display_name,v_account.role,true)
+ on conflict(user_id) do update set display_name=excluded.display_name,role=excluded.role,active=true;
+ update tanulo_private.login_accounts set auth_user_id=v_user.id,active=true,
+ activated_at=coalesce(activated_at,now()) where login_name=p_login_name;
+ return jsonb_build_object('active',true,'name',v_account.display_name);
+end;
+$$;
+create or replace function public.tanulo_account_admin(p_action text,p_login_name text,p_user_id uuid default null) returns jsonb
+language sql security invoker set search_path='' as $$ select tanulo_private.account_admin(p_action,p_login_name,p_user_id); $$;
+revoke all on function tanulo_private.account_admin(text,text,uuid) from public,anon,authenticated;
+revoke all on function public.tanulo_account_admin(text,text,uuid) from public,anon,authenticated;
+grant execute on function tanulo_private.account_admin(text,text,uuid) to service_role;
+grant execute on function public.tanulo_account_admin(text,text,uuid) to service_role;
+
 create or replace function tanulo_private.api(p_action text,p_payload jsonb default '{}'::jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare
@@ -149,6 +232,7 @@ begin
  end if;
  if p_payload is null or jsonb_typeof(p_payload)<>'object' or octet_length(p_payload::text)>12000 then raise exception 'Érvénytelen kérés.'; end if;
  if p_action in ('admin','schedule') then perform pg_advisory_xact_lock(72419821);end if;
+ if not tanulo_private.has_own_login(v_uid) then raise exception 'Csak aktív, saját Tanuló-fiókkal jelentkezhetsz be.' using errcode='42501';end if;
  select * into v_me from tanulo_private.members where user_id=v_uid and active for update;
  if not found then raise exception 'Ehhez a fiókhoz még nincs aktív Tanuló-hozzáférés. Fordulj az irodához.' using errcode='42501';end if;
  select coalesce(v_me.custom_rewards,s.rewards) into v_rewards from tanulo_private.settings s where s.id;
@@ -243,10 +327,12 @@ begin
 end;
 $$;
 
--- Az API-sémában csak egy biztonsági ellenőrzéseket nem megkerülő, invoker wrapper van.
+
 create or replace function public.tanulo_api(p_action text,p_payload jsonb default '{}'::jsonb) returns jsonb
 language sql security invoker set search_path='' as $$ select tanulo_private.api(p_action,p_payload); $$;
-revoke all on all functions in schema tanulo_private from public,anon,authenticated;
+revoke all on function tanulo_private.normalized(text) from public,anon,authenticated;
+revoke all on function tanulo_private.snapshot(uuid) from public,anon,authenticated;
+revoke all on function tanulo_private.api(text,jsonb) from public,anon,authenticated;
 grant execute on function tanulo_private.api(text,jsonb) to authenticated;
 revoke all on function public.tanulo_api(text,jsonb) from public,anon;
 grant execute on function public.tanulo_api(text,jsonb) to authenticated;

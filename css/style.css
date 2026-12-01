@@ -1214,3 +1214,7 @@ to {
   .header-actions { gap: 0; }
   .utility-button { padding-inline: 4px; }
 }
+
+.session-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-block:10px; border-bottom:1px solid var(--line); }
+.session-bar>span { font-size:.8rem; color:var(--forest); }
+.session-bar .btn { min-height:44px; padding:8px 16px; font-size:.85rem; }
