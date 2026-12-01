@@ -4,7 +4,8 @@ Mobilra optimalizált, telepíthető tanulókártya-app Bootstrap CSS-sel és va
 
 ## Használat
 
-- **Feladatok a főoldalon:** megnyitás után rögtön feladat és jutalom látszik. A főoldal három külön gombjával rögtön választható növényfelismerés, mondatkiegészítés vagy három pár összekötése. A kiválasztott típusból legfeljebb öt feladat alkot egy kört. Típusonként megmarad a félbehagyott kör, a párok és az elhasznált próbálkozások; más feladat megoldása nem előfeltétel.
+- **Tanulás:** alapértelmezett megnyitáskor 14 rövid kerti alaplecke és 10 növény tanulható. Magyarázat, választás és gépelt felidézés; a hibás vagy segítséggel megoldott kérdés később visszatér. A haladás helyben, saját felhasználónként mentődik, eszközök között nem szinkronizálódik. Részletek: [tanulási útvonal](docs/tanulasi-utvonal.md).
+- **Feladatok:** a Feladatok menü és a `#home` közvetlenül a feladatot és a jutalmat nyitja meg. A főoldal három külön gombjával rögtön választható növényfelismerés, mondatkiegészítés vagy három pár összekötése. A kiválasztott típusból legfeljebb öt feladat alkot egy kört. Típusonként megmarad a félbehagyott kör, a párok és az elhasznált próbálkozások; más feladat megoldása nem előfeltétel.
 - **Párosítás:** húzás vagy koppintás a növényre, majd a teendőre. Mindhárom helyes pár együtt egy jutalmat ér. A napi és tízalkalmas növényenkénti keret közös a három típusnál.
 - Egy első válasz és **három újrapróbálkozás**, összesen négy beküldés. A helyes válasz azonnal lezárja a feladatot.
 - Helyes válasznál háromhangú sikerjelzés, rövid vizuális visszajelzés és jutalom. A hang kikapcsolható; a csökkentett mozgás beállítását tiszteletben tartja.

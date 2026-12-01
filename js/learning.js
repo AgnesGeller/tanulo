@@ -1,0 +1,63 @@
+import { LESSONS } from './lessons.js?v=1.3.0';
+import { isCorrect, shuffle } from './domain.js';
+const intervals=[1,3,7,14,30];
+const lessonFor=id=>LESSONS.find(l=>l.id===id);
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function newLesson(id){const lesson=lessonFor(id);if(!lesson)throw new Error('Ismeretlen lecke.');return {id,queue:lesson.steps.map((_,i)=>i),done:[],feedback:null,helped:false,mistakes:0,draft:''};}
+export function validLesson(state){const lesson=lessonFor(state?.id);return Boolean(lesson&&Array.isArray(state.queue)&&state.queue.length<=lesson.steps.length&&new Set(state.queue).size===state.queue.length&&state.queue.every(i=>Number.isInteger(i)&&lesson.steps[i])&&Array.isArray(state.done)&&state.done.every(i=>Number.isInteger(i)&&lesson.steps[i])&&Number.isInteger(state.mistakes)&&state.mistakes>=0&&typeof state.draft==='string'&&typeof state.helped==='boolean'&&(!state.feedback||typeof state.feedback.correct==='boolean'));}
+export function answerLesson(state,value){
+  if(state.feedback||!state.queue.length)return null;
+  const step=lessonFor(state.id).steps[state.queue[0]];if(step.type==='read'||!String(value).trim())return null;
+  const correct=isCorrect(value,step.answers);state.feedback={correct,repeat:!correct||state.helped};
+  if(!correct||state.helped)state.mistakes++;
+  return correct;
+}
+export function advanceLesson(state){
+  if(!state.queue.length)return false;
+  const index=state.queue[0],step=lessonFor(state.id).steps[index];
+  if(step.type!=='read'&&!state.feedback)return false;
+  state.queue.shift();
+  if(state.feedback?.repeat)state.queue.push(index);
+  else if(!state.done.includes(index))state.done.push(index);
+  state.feedback=null;state.helped=false;state.draft='';state.options=null;
+  return true;
+}
+export function reviewRecord(previous,state,now=Date.now()){
+  const stage=state.mistakes?0:Math.min((previous?.stage??-1)+1,intervals.length-1);
+  return {stage,completed:now,due:now+intervals[stage]*86400000};
+}
+export function recommendedLesson(records,group,now=Date.now()){
+  const items=LESSONS.filter(l=>l.group===group);
+  return items.filter(l=>Number.isFinite(records[l.id]?.due)&&records[l.id].due<=now).sort((a,b)=>records[a.id].due-records[b.id].due)[0]||items.find(l=>!records[l.id])||items[0];
+}
+export function mountLearning(root,{onSuccess=()=>{},onTasks=()=>{},onError=()=>{}}={}){
+  let userKey=null,group='basics',data={records:{},current:null};
+  function save(){try{localStorage.setItem(userKey,JSON.stringify(data));}catch{onError('A tanulási haladás most nem menthető ezen a készüléken.');}}
+  function setUser(user){const key='tanulo-lessons-v1:'+(user||'guest');if(key===userKey)return;userKey=key;data={records:{},current:null};try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored?.records&&typeof stored.records==='object'&&!Array.isArray(stored.records))for(const l of LESSONS){const r=stored.records[l.id];if(r&&Number.isFinite(r.due)&&Number.isFinite(r.completed)&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<intervals.length)data.records[l.id]=r;}if(validLesson(stored?.current)&&(stored.current.queue.length||data.records[stored.current.id]))data.current=stored.current;if(validLesson(stored?.suspended))data.suspended=stored.suspended;}catch{onError('A korábbi tanulás nem olvasható. A leckéket újra elindíthatod.');}render();}
+  function start(id){data.current=data.suspended?.id===id?data.suspended:newLesson(id);delete data.suspended;save();render();root.scrollIntoView({block:'start'});}
+  function render(){
+    const state=data.current,lesson=lessonFor(state?.id);
+    if(!lesson){const next=recommendedLesson(data.records,group),completed=Object.keys(data.records).length;
+      root.innerHTML=`<p class="eyebrow">KIS LÉPÉSEK, HASZNÁLHATÓ TUDÁS</p><h1>Előbb megtanulom.</h1><p>Megmutatjuk → kipróbálod → felidézed. Ha elrontod, segítünk, és újra elővesszük.</p><div class="learn-tabs" role="group" aria-label="Tananyag"><button class="btn btn-outline-forest" data-group="basics" aria-pressed="${group==='basics'}">Kerti alapok</button><button class="btn btn-outline-forest" data-group="plants" aria-pressed="${group==='plants'}">Növényismeret</button></div><div class="learn-recommend">${data.suspended?'<button class="btn btn-outline-forest mb-3" data-resume>Félbehagyott lecke folytatása →</button>':''}<span>${completed} / ${LESSONS.length} lecke befejezve</span><h2>${escape(next.title)}</h2><button class="btn btn-start" data-start="${next.id}">${data.records[next.id]?'Átismétlem':'Kezdjük el'} →</button></div><p class="small-note">Itt korlátlanul próbálkozhatsz. Céges jutalom a külön feladatokért jár. A tanulási haladás ezen a készüléken, belépve a saját nevedhez mentődik.</p><div class="learn-list">${LESSONS.filter(l=>l.group===group).map(l=>`<button data-start="${l.id}"><span>${escape(l.title)}</span><small>${!data.records[l.id]?'Megtanulom →':data.records[l.id].due<=Date.now()?'Ideje ismételni ↻':'Átismétlem ✓'}</small></button>`).join('')}</div>`;
+      return;
+    }
+    if(!state.queue.length){root.innerHTML=`<p class="eyebrow">SZÉP MUNKA!</p><h1>${escape(lesson.title)}</h1><p>Végigértél a leckén, és segítség nélkül is felidézted a válaszokat.</p><p>Következő ajánlott ismétlés: ${new Date(data.records[state.id].due).toLocaleDateString('hu-HU')} Később is visszatérhetsz a leckéhez.</p><button class="btn btn-start" data-catalog>Következő lecke →</button><button class="btn btn-outline-forest mt-3" data-tasks>A feladatokhoz →</button>`;return;}
+    const step=lesson.steps[state.queue[0]],feedback=state.feedback;
+    if(step.options&&!state.options){state.options=shuffle(step.options);save();}
+    const options=step.options&&Array.isArray(state.options)&&state.options.length===step.options.length&&state.options.every(o=>step.options.includes(o))?state.options:step.options;
+    root.innerHTML=`<button class="text-button" data-catalog>← Leckék</button><p class="eyebrow">${escape(lesson.title)}</p><div class="learn-progress"><progress max="${lesson.steps.length}" value="${state.done.length}" aria-label="Lecke haladása"></progress><span>${state.done.length} / ${lesson.steps.length}</span></div>${step.image?`<img class="learn-image" src="${escape(step.image)}" alt="${step.type==='read'?escape(lesson.title):'Felismerendő növény'}">`:''}${step.type==='read'?`<h1 tabindex="-1">${escape(step.title)}</h1>${step.lines.map(line=>`<p class="learn-copy">${escape(line)}</p>`).join('')}<button class="btn btn-start" data-next>Megnéztem, jöhet a kérdés →</button>`:`<h1 tabindex="-1">${escape(step.prompt)}</h1><form id="learnAnswer">${step.type==='choice'?`<div class="learn-options">${options.map(o=>`<button class="btn btn-outline-forest" name="choice" value="${escape(o)}" ${feedback?'disabled':''}>${escape(o)}</button>`).join('')}</div>`:`<label for="learnInput" class="form-label">A válaszod</label><input id="learnInput" class="form-control answer-input" maxlength="120" autocomplete="off" required value="${escape(state.draft)}" ${feedback?'disabled':''}><p class="small-note">Az ékezet és a kis- vagy nagybetű nem számít.</p><button class="btn btn-start" ${feedback?'disabled':''}>Ellenőrzöm →</button>`}</form>${!feedback?`<button class="text-button mt-3" data-hint>Kérek segítséget</button>`:''}${state.helped&&!feedback?`<p class="learn-feedback">Segítség: ${escape(step.answers[0])}. ${escape(step.explanation)}</p>`:''}${feedback?`<div class="learn-feedback" role="status"><strong>${feedback.correct?'Így van!':'Semmi baj, együtt megjegyezzük.'}</strong><p>A helyes válasz: ${escape(step.answers[0])}. ${escape(step.explanation)}</p>${feedback.repeat?'<p>Ezt egy kicsit később újra megkérdezzük.</p>':''}</div><button class="btn btn-start" data-next>Tovább →</button>`:''}`}`;
+    root.querySelector('h1')?.focus({preventScroll:true});
+  }
+  root.addEventListener('input',event=>{if(event.target.id==='learnInput'&&data.current){data.current.draft=event.target.value;save();}});
+  root.addEventListener('submit',event=>{event.preventDefault();if(event.target.id!=='learnAnswer')return;const state=data.current,value=event.submitter?.name==='choice'?event.submitter.value:root.querySelector('#learnInput')?.value;if(answerLesson(state,value)===true)onSuccess();save();render();});
+  root.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-resume')&&data.suspended){data.current=data.suspended;delete data.suspended;save();render();}
+    else if(b.dataset.start)start(b.dataset.start);
+    else if(b.dataset.group){group=b.dataset.group;render();}
+    else if(b.hasAttribute('data-catalog')){if(data.current?.queue.length){data.suspended=data.current;}data.current=null;save();render();}
+    else if(b.hasAttribute('data-tasks'))onTasks();
+    else if(b.hasAttribute('data-hint')){data.current.helped=true;save();render();}
+    else if(b.hasAttribute('data-next')){const state=data.current;if(advanceLesson(state)&&!state.queue.length)data.records[state.id]=reviewRecord(data.records[state.id],state);save();render();}
+  });
+  return {setUser,render,start};
+}
