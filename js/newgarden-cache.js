@@ -1,1 +1,1 @@
-const NEW_GARDEN_FILES = ["assets/newgarden/ng-dbb109dabf4a5333.jpg"];
+const NEW_GARDEN_FILES = ["assets/newgarden/ng-dbb109dabf4a5333.jpg", "assets/newgarden/ng-6988a685451bb32c.jpg"];

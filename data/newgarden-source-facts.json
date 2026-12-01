@@ -1,19 +1,19 @@
 {
   "collectedAt": "2026-12-01",
   "status": {
-    "stage": "review",
-    "pagesRead": 0,
-    "pagesTotal": null,
+    "stage": "profiles",
+    "pagesRead": 20,
+    "pagesTotal": 20,
     "plantsRead": 1,
-    "plantsTotal": 1,
+    "plantsTotal": 1526,
     "missing": [],
     "complete": false
   },
   "plants": [
     {
-      "id": "ng-dbb109dabf4a5333",
-      "name": "Arany bambusz",
-      "latin": "Phyllostachys aurea",
+      "id": "ng-6988a685451bb32c",
+      "name": "Törpebambusz",
+      "latin": "Pleioblastus 'Chino Tsuboi'",
       "facts": [
         {
           "label": "Fényigény",
@@ -25,11 +25,11 @@
         },
         {
           "label": "Várható magasság",
-          "value": "4-6 m"
+          "value": "0.5-1 m"
         },
         {
           "label": "Szélesség",
-          "value": "2-3 m"
+          "value": "1-1.5 m"
         },
         {
           "label": "Télállóság",
@@ -37,7 +37,7 @@
         },
         {
           "label": "USDA télállósági zóna",
-          "value": "5"
+          "value": "6"
         },
         {
           "label": "Téli lombtartás",
@@ -45,7 +45,7 @@
         },
         {
           "label": "Lombszín",
-          "value": "Zöld"
+          "value": "Tarka/Mintás/Többszínű"
         },
         {
           "label": "Talajigény (pH)",
@@ -56,9 +56,9 @@
           "value": "Sövény"
         }
       ],
-      "sourceUrl": "https://webshop.newgarden.hu/phyllostachys-aurea-nb0000000000016",
-      "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/phyllostachys-aurea.jpg",
-      "image": "assets/newgarden/ng-dbb109dabf4a5333.jpg"
+      "sourceUrl": "https://webshop.newgarden.hu/pleioblastus-chino-tsuboi-nb0000000000025",
+      "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/pleioblastus-shibu-tsuboii.jpg",
+      "image": "assets/newgarden/ng-6988a685451bb32c.jpg"
     }
   ]
 }
