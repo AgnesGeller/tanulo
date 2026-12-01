@@ -1,9 +1,9 @@
-import { mountLearning } from './learning.js?v=1.4.4';
-import { PLANTS } from './plants.js?v=1.4.4';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.4';
-import { mountMatching } from './matching.js?v=1.4.4';
+import { mountLearning } from './learning.js?v=1.4.5';
+import { PLANTS } from './plants.js?v=1.4.5';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.5';
+import { mountMatching } from './matching.js?v=1.4.5';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.4';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.5';
 let learning;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,8 +33,8 @@ function readSaved() {
 }
 function refreshPracticeTasks(){
   for(const r of new Set([...Object.values(savedRounds),round].filter(Boolean))){
-    if(r.mode!=='practice'||!r.current||r.current.closed||r.contentVersion==='1.4.4')continue;
-    r.current.task=taskFor(r.current.card_id,r.kind||selectedKind);delete r.current.draft;delete r.current.matches;delete r.current.optionOrder;r.contentVersion='1.4.4';
+    if(r.mode!=='practice'||!r.current||r.current.closed||r.contentVersion==='1.4.5')continue;
+    r.current.task=taskFor(r.current.card_id,r.kind||selectedKind);delete r.current.draft;delete r.current.matches;delete r.current.optionOrder;r.contentVersion='1.4.5';
   }
 }
 function persist() {

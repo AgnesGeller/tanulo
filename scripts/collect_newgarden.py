@@ -146,6 +146,7 @@ def collect(index_only=False, cached_profiles=False, publish_batches=False):
         page+=1
     if index_only:return
     status['stage']='profiles'
+    atomic_json(status_path,status)
     profiles=[]
     publishing=publish_batches
     parse_errors=0

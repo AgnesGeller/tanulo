@@ -1,4 +1,4 @@
-import { LESSONS } from './lessons.js?v=1.4.4';
+import { LESSONS } from './lessons.js?v=1.4.5';
 import { isCorrect, shuffle, normalizeAnswer } from './domain.js';
 const intervals=[1,3,7,14,30];
 const lessonFor=id=>LESSONS.find(l=>l.id===id);
@@ -35,7 +35,7 @@ export function mountLearning(root,{onSuccess=()=>{},onTasks=()=>{},onError=()=>
   function save(){try{localStorage.setItem(userKey,JSON.stringify(data));}catch{onError('A tanulási haladás most nem menthető ezen a készüléken.');}}
   function setUser(user){const key='tanulo-lessons-v1:'+(user||'guest');if(key===userKey)return;userKey=key;data={records:{},current:null};try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored?.records&&typeof stored.records==='object'&&!Array.isArray(stored.records))for(const l of LESSONS){const r=stored.records[l.id];if(r&&Number.isFinite(r.due)&&Number.isFinite(r.completed)&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<intervals.length)data.records[l.id]=r;}if(validLesson(stored?.current)&&(stored.current.queue.length||data.records[stored.current.id]))data.current=stored.current;if(validLesson(stored?.suspended))data.suspended=stored.suspended;}catch{onError('A korábbi tanulás nem olvasható. A leckéket újra elindíthatod.');}render();}
   function start(id){data.current=data.suspended?.id===id?data.suspended:newLesson(id);delete data.suspended;save();render();root.scrollIntoView({block:'start'});}
-  function visibleLessons(){const term=normalizeAnswer(lessonSearch);return LESSONS.filter(l=>l.group===group&&(group!=='plants'||normalizeAnswer(l.title).includes(term)));}
+  function visibleLessons(){const term=normalizeAnswer(lessonSearch);return LESSONS.filter(l=>l.group===group&&(group!=='plants'||normalizeAnswer(l.search||l.title).includes(term)));}
   function lessonRows(){return visibleLessons().slice(0,lessonLimit).map(l=>`<button data-start="${l.id}"><span>${escape(l.title)}</span><small>${!data.records[l.id]?'Megtanulom →':data.records[l.id].due<=Date.now()?'Ideje ismételni ↻':'Átismétlem ✓'}</small></button>`).join('')||'<p class="small-note">Nincs ilyen növény a tanulható leckék között.</p>';}
   function updateList(){root.querySelector('.learn-list').innerHTML=lessonRows();root.querySelector('[data-more-lessons]').hidden=visibleLessons().length<=lessonLimit;}
   function render(){
