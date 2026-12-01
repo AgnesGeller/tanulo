@@ -7,5 +7,24 @@
     ],
     "care": "Nyáron figyeld a talaj nedvességét, és biztosíts megfelelő vízellátást. Telepítéskor hagyj elegendő helyet az erőteljes terjedéséhez.",
     "clue": "Bambusz, amelynek kezdetben zöld szára később aranysárga lesz."
+  },
+  "Pleioblastus 'Chino Tsuboi'": {
+    "description": [
+      "A 'Chino Tsuboi' kis termetű, bokros növekedésű bambusz. Hosszúkás, keskeny, lándzsás leveleit a hosszirányban futó sárgásfehér csíkozás teszi felismerhetővé.",
+      "Alacsony térhatároló sövényként és önálló dísznövényként is használható.",
+      "Napos vagy félárnyékos helyre ültethető. Vízigényes, ezért nyáron különösen figyelni kell az öntözésére. Laza, tápanyagban gazdag, jó vízáteresztő talaj megfelelő számára."
+    ],
+    "care": "Napos vagy félárnyékos helyen neveld. Nyáron ellenőrizd a talaj nedvességét; vízigényes bambusz. Laza, jó vízáteresztő talajt igényel.",
+    "clue": "Kis termetű bambusz, hosszában sárgásfehéren csíkozott, keskeny levelekkel.",
+    "gap": [
+      "A 'Chino Tsuboi' bambusz sárgásfehéren csíkozott levelei miatt ___ lombú növény.",
+      [
+        "tarka",
+        "csíkos",
+        "csíkozott",
+        "mintás"
+      ],
+      "tarka"
+    ]
   }
 }

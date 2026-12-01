@@ -124,30 +124,26 @@ export const NEW_GARDEN_PLANTS = [
       }
     ],
     "description": [
-      "Fényigény: Napra vagy félárnyékba.",
-      "Vízigény: Vízigényes.",
-      "Várható magasság: 0.5-1 m.",
-      "Szélesség: 1-1.5 m.",
-      "Télállóság: Hazánkban teljesen télálló.",
-      "USDA télállósági zóna: 6.",
-      "Téli lombtartás: Örökzöld.",
-      "Lombszín: Tarka/Mintás/Többszínű.",
-      "Talajigény (pH): Nincs határozott talaj-pH igénye.",
-      "Elsődleges felhasználás: Sövény."
+      "A 'Chino Tsuboi' kis termetű, bokros növekedésű bambusz. Hosszúkás, keskeny, lándzsás leveleit a hosszirányban futó sárgásfehér csíkozás teszi felismerhetővé.",
+      "Alacsony térhatároló sövényként és önálló dísznövényként is használható.",
+      "Napos vagy félárnyékos helyre ültethető. Vízigényes, ezért nyáron különösen figyelni kell az öntözésére. Laza, tápanyagban gazdag, jó vízáteresztő talaj megfelelő számára."
     ],
     "light": "Napra vagy félárnyékba",
     "water": "Vízigényes",
     "size": "0.5-1 m",
     "bloom": "",
-    "care": "Fényigény: Napra vagy félárnyékba. Vízigény: Vízigényes. Várható magasság: 0.5-1 m. Szélesség: 1-1.5 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 6. Téli lombtartás: Örökzöld. Lombszín: Tarka/Mintás/Többszínű. Talajigény (pH): Nincs határozott talaj-pH igénye. Elsődleges felhasználás: Sövény.",
+    "care": "Napos vagy félárnyékos helyen neveld. Nyáron ellenőrizd a talaj nedvességét; vízigényes bambusz. Laza, jó vízáteresztő talajt igényel.",
     "health": "",
-    "clue": "Fényigény: Napra vagy félárnyékba. · Vízigény: Vízigényes. · Várható magasság: 0.5-1 m.",
+    "clue": "Kis termetű bambusz, hosszában sárgásfehéren csíkozott, keskeny levelekkel.",
     "gap": [
-      "A növény télen is megtartja lombját: ___ növény.",
+      "A 'Chino Tsuboi' bambusz sárgásfehéren csíkozott levelei miatt ___ lombú növény.",
       [
-        "örökzöld"
+        "tarka",
+        "csíkos",
+        "csíkozott",
+        "mintás"
       ],
-      "örökzöld"
+      "tarka"
     ],
     "source": "newgarden"
   }

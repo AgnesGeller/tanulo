@@ -28,6 +28,31 @@ def merge_records(previous, fresh):
     return list(records.values())
 
 
+def describe(values):
+    paragraphs=[]
+    needs=[]
+    light={'Napra':'Napos helyre való.',
+           'Napra vagy félárnyékba':'Napos és félárnyékos helyre is ültethető.',
+           'Félárnyékba':'Félárnyékos fekvést kedvel.',
+           'Árnyéktűrő':'Árnyékot is tűrő növény.'}
+    water={'Szárazságtűrő':'Szárazságtűrő.',
+           'Közepesen vízigényes':'Vízigénye közepes.',
+           'Vízigényes':'Vízigényes növény.',
+           'Vizi/Mocsári':'Vízi vagy mocsári környezetbe való.'}
+    if values.get('Fényigény') in light:needs.append(light[values['Fényigény']])
+    if values.get('Vízigény') in water:needs.append(water[values['Vízigény']])
+    if needs:paragraphs.append(' '.join(needs))
+    size=[]
+    if values.get('Várható magasság'):size.append('Várható kifejlett magassága '+values['Várható magasság']+'.')
+    if values.get('Szélesség'):size.append('Szélessége '+values['Szélesség']+'.')
+    if size:paragraphs.append(' '.join(size))
+    ornament=[]
+    for key,prefix in [('Téli lombtartás','Lombtartása'),('Lombszín','Lombszíne'),('Virágszín','Virágszíne'),('Virágzási idő','Virágzási időszaka')]:
+        if values.get(key):ornament.append(prefix+' '+values[key][0].lower()+values[key][1:]+'.')
+    if ornament:paragraphs.append(' '.join(ornament))
+    return paragraphs
+
+
 def plant_record(source):
     if not re.fullmatch(r'ng-[0-9a-f]{16}',source.get('id','')):
         raise ValueError('Hibás növényazonosító.')
@@ -58,11 +83,12 @@ def plant_record(source):
         gap=[f"A növény egyik jellemzője – {f['label'].lower()}: ___.",[f['value']],f['value']]
     notes_path=ROOT/'data'/'newgarden-notes.json'
     notes=json.loads(notes_path.read_text(encoding='utf-8')).get(source['latin'],{}) if notes_path.exists() else {}
+    gap=notes.get('gap',gap)
     if not all(0<len(a)<=120 for a in gap[1]):
         raise ValueError('A válasz nem fér el a feladat válaszmezőjében.')
     return {'id':source['id'],'name':source['name'],'latin':source['latin'],
             'aliases':[source['name']],'category':'Növényismeret','image':image,
-            'facts':facts,'description':notes.get('description',lines),'light':light,'water':values.get('Vízigény',''),
+            'facts':facts,'description':notes.get('description',describe(values) or lines),'light':light,'water':values.get('Vízigény',''),
             'size':values.get('Várható magasság',''),'bloom':values.get('Virágzási idő',''),
             'care':notes.get('care',' '.join(lines)),'health':'','clue':notes.get('clue',' · '.join(lines[:3])),
             'gap':gap,'source':'newgarden'}

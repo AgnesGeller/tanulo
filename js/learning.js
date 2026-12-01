@@ -1,4 +1,4 @@
-import { LESSONS } from './lessons.js?v=1.4.6';
+import { LESSONS } from './lessons.js?v=1.4.7';
 import { isCorrect, shuffle, normalizeAnswer } from './domain.js';
 const intervals=[1,3,7,14,30];
 const lessonFor=id=>LESSONS.find(l=>l.id===id);

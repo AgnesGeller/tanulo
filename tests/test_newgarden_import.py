@@ -13,6 +13,14 @@ SPEC.loader.exec_module(module)
 
 
 class NewGardenImportTests(unittest.TestCase):
+    def test_description_uses_only_available_source_facts(self):
+        description=' '.join(publish_newgarden.describe({'Fényigény':'Napra','Várható magasság':'1-2 m','Téli lombtartás':'Örökzöld'}))
+        self.assertIn('Napos helyre való.',description)
+        self.assertIn('1-2 m',description)
+        self.assertIn('örökzöld',description)
+        self.assertNotIn('virág',description)
+        self.assertNotIn('szapor',description)
+
     def test_partial_batch_keeps_previous_plants_and_stable_ids(self):
         previous=[{'id':'first','latin':'Acer palmatum','aliases':['Japán juhar']}]
         fresh=[{'id':'changed','latin':'Acer   palmatum','aliases':['Uj név']},

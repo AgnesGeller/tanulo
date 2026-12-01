@@ -10,7 +10,7 @@ Mobilra optimalizált, telepíthető tanulókártya-app Bootstrap CSS-sel és va
 - Egy első válasz és **három újrapróbálkozás**, összesen négy beküldés. A helyes válasz azonnal lezárja a feladatot.
 - Helyes válasznál háromhangú sikerjelzés, rövid vizuális visszajelzés és jutalom. A hang kikapcsolható; a csökkentett mozgás beállítását tiszteletben tartja.
 - Ékezet, kis-/nagybetű, szóköz és kötőjel nem számít; az elfogadott neveket előre rögzített lista tartalmazza.
-- **Tanulókártyák:** tíz növény képpel, megfordítható leírással, kertfenntartási teendőkkel és kereséssel.
+- **Tanulókártyák:** a feldolgozott növények képpel, megfordítható leírással, kertfenntartási teendőkkel és kereséssel.
 - **Eredményeim:** haladás, szintek és jutalmak; a pénzes nyilvántartás csak a bejelentkezett fiók saját adatait mutatja.
 - **Iroda:** Ági és Tamás számára elszámolás, CSV-export, kifizetés rögzítése, indokolt korrekció, ciklus-újraindítás, általános és dolgozónkénti díjszabás.
 

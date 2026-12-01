@@ -1,9 +1,9 @@
-import { mountLearning } from './learning.js?v=1.4.6';
-import { PLANTS } from './plants.js?v=1.4.6';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.6';
-import { mountMatching } from './matching.js?v=1.4.6';
+import { mountLearning } from './learning.js?v=1.4.7';
+import { PLANTS } from './plants.js?v=1.4.7';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.7';
+import { mountMatching } from './matching.js?v=1.4.7';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.6';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.7';
 let learning;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,8 +33,9 @@ function readSaved() {
 }
 function refreshPracticeTasks(){
   for(const r of new Set([...Object.values(savedRounds),round].filter(Boolean))){
-    if(r.mode!=='practice'||!r.current||r.current.closed||r.contentVersion==='1.4.6')continue;
-    r.current.task=taskFor(r.current.card_id,r.kind||selectedKind);delete r.current.draft;delete r.current.matches;delete r.current.optionOrder;r.contentVersion='1.4.6';
+    if(r.mode!=='practice'||!r.current||r.current.closed||r.contentVersion==='plant-focused-v1')continue;
+    if(/^1\.[34]\.\d+$/.test(r.contentVersion||'')){r.contentVersion='plant-focused-v1';continue;}
+    r.current.task=taskFor(r.current.card_id,r.kind||selectedKind);delete r.current.draft;delete r.current.matches;delete r.current.optionOrder;r.contentVersion='plant-focused-v1';
   }
 }
 function persist() {
@@ -138,6 +139,7 @@ async function startRound() {
 }
 function practiceQuestion() {
   const id=round.queue.shift();if(!id)return;
+  round.contentVersion='plant-focused-v1';
   round.current={id:crypto.randomUUID(),card_id:id,task:taskFor(id,selectedKind),attempts:0,closed:false,correct:false,amount:rewardAt(practice.progress[id]?.rounds||0)};
 }
 function renderQuestion() {
