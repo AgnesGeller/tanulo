@@ -1,30 +1,30 @@
-import { PLANTS } from './plants.js';
+import { PLANTS } from './plants.js?v=1.3.1';
 import { isCorrect, normalizeAnswer } from './domain.js';
 
 // Saját magyar feladatok. A források a docs/tananyag-forrasok.md fájlban vannak.
 const GAPS = {
-  pyracantha:['A tűztövis tövises ágainak metszésekor erős ___ védi a kezed.',['kesztyű','védőkesztyű'],'kesztyű'],
-  taxus:['A tiszafa metszési hulladékát gyűjtsd össze, mert a növény több része ___.',['mérgező'],'mérgező'],
+  pyracantha:['A tűztövis ősszel színes ___ díszít.',['terméseivel','termésével'],'terméseivel'],
+  taxus:['A tiszafa télen is megtartja tűleveleit: ___ növény.',['örökzöld'],'örökzöld'],
   hedera:['A borostyán ___ hajtásait tartsd távol az eresztől és a nyílásoktól.',['kúszó','kapaszkodó'],'kúszó'],
-  ligustrum:['A fagyalból nevelt sövény alakját rendszeres ___ tartjuk fenn.',['nyírással','sövénynyírással','metszéssel'],'nyírással'],
+  ligustrum:['A fagyalból nevelt sövényt rendszeres ___ tartjuk formában.',['nyírással','sövénynyírással','metszéssel'],'nyírással'],
   hosta:['Az árnyékliliom levelein látható rágásnyomokat gyakran ___ okozzák.',['csigák','meztelencsigák'],'meztelencsigák'],
-  hemerocallis:['A sásliliom elnyílt virágszárait és ___ leveleit távolítsd el.',['elszáradt','száraz','elhalt'],'elszáradt'],
+  hemerocallis:['A sásliliom beállt tövét szétválasztva új növényeket kapunk. Ez a szaporítási mód a ___.',['tőosztás'],'tőosztás'],
   spiraea:['A kerti gyöngyvesszőt a ___ után alakítsd és ritkítsd.',['virágzás','elvirágzás'],'virágzás'],
   forsythia:['Az aranycserjét közvetlenül ___ után metsszük.',['virágzás','elvirágzás'],'virágzás'],
   lavandula:['A levendula napos helyet és jó ___ talajt szeret.',['vízelvezetésű','vízáteresztő'],'vízelvezetésű'],
   buddleja:['A nyáriorgonát kora ___ metsszük vissza.',['tavasszal'],'tavasszal']
 };
 const CARE = {
-  pyracantha:'Tövises ágak: metszéshez erős kesztyű',
-  taxus:'Mérgező részek: a nyesedéket gondosan gyűjtsd össze',
-  hedera:'Kúszó hajtásait tartsd távol az eresztől',
-  ligustrum:'Sövényként rendszeresen nyírd',
-  hosta:'A nagy leveleken keresd a csigák rágásnyomait',
-  hemerocallis:'Az elnyílt virágszárakat távolítsd el',
-  spiraea:'Virágzás után ritkítsd az íves bokrot',
-  forsythia:'A sárga virágok elnyílása után metszd',
-  lavandula:'Napos hely, jó vízelvezetésű talaj',
-  buddleja:'Kora tavasszal metszd vissza'
+  pyracantha:'Tövises cserje, ősszel piros vagy narancsszínű termésekkel',
+  taxus:'Lapos tűlevelű örökzöld; nőivarú tövein piros magköpeny fejlődhet',
+  hedera:'Kapaszkodó, örökzöld kúszónövény; hajtásai a falra is feljutnak',
+  ligustrum:'Fényes, tojásdad levelű sövénycserje; rendszeres nyírással alakítható',
+  hosta:'Szív alakú, nagy levelek; a csigák rágása gyakran károsítja',
+  hemerocallis:'Narancssárga virágú, keskeny levelű évelő; tőosztással szaporítható',
+  spiraea:'Tavasszal fehér virágokkal borított, íves ágú bokor; virágzás után ritkítjuk',
+  forsythia:'Lombfakadás előtt sárgán virágzó cserje; virágzás után metsszük',
+  lavandula:'Illatos, szürkészöld levelű félcserje; napot és jó vízelvezetést igényel',
+  buddleja:'Nyári virágbugáit lepkék látogatják; kora tavasszal visszametsszük'
 };
 export const TASK_KINDS = Object.freeze(['recognition','gap','matching']);
 export function taskFor(cardId, kind='recognition') {
@@ -38,7 +38,7 @@ export function taskFor(cardId, kind='recognition') {
     const plants=[plant,PLANTS[(index+3)%PLANTS.length],PLANTS[(index+6)%PLANTS.length]];
     const pairs=plants.map((p,i)=>({id:['a','b','c'][i],label:p.name}));
     const options=plants.map((p,i)=>({id:['z','x','y'][i],label:CARE[p.id]}));
-    return {kind,prompt:'Párosítsd a növényt a teendőjével!',pairs,options,answers:['azbxcy'],solution:plants.map(p=>`${p.name}: ${CARE[p.id]}`).join('\n')};
+    return {kind,prompt:'Párosítsd a növényt a jellemzőivel!',pairs,options,answers:['azbxcy'],solution:plants.map(p=>`${p.name}: ${CARE[p.id]}`).join('\n')};
   }
   return {kind:'recognition',prompt:'Mi a növény magyar neve?',answers:[...plant.aliases],solution:plant.name};
 }

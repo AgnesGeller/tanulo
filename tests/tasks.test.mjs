@@ -30,3 +30,20 @@ test('A szerver tananyaga pontosan a kliens harminc feladatát tartalmazza',()=>
   const sql=readFileSync(new URL('../supabase/mixed-tasks.sql',import.meta.url),'utf8');
   for(const p of PLANTS)assert.ok(sql.includes(JSON.stringify(TASK_KINDS.map(k=>taskFor(p.id,k)))));
 });
+
+test('A kifogásolt kérdések növényi tulajdonságot és szaporítást kérnek számon',()=>{
+  const firethorn=taskFor('pyracantha','gap');
+  assert.ok(checkTask(firethorn,'terméseivel'));
+  assert.ok(checkTask(firethorn,'termésével'));
+  assert.equal(checkTask(firethorn,'kesztyű'),false);
+  assert.equal(checkTask(taskFor('taxus','gap'),'örökzöld'),true);
+  assert.equal(checkTask(taskFor('hemerocallis','gap'),'tőosztás'),true);
+  for(const p of PLANTS){
+    const tasks=TASK_KINDS.map(kind=>taskFor(p.id,kind));
+    assert.ok(!JSON.stringify(tasks).includes('kesztyű'));
+    for(const file of ['setup.sql','mixed-tasks.sql','plant-focused-tasks.sql']){
+      const sql=readFileSync(new URL('../supabase/'+file,import.meta.url),'utf8');
+      assert.ok(sql.includes(JSON.stringify(tasks)),file+' / '+p.id);
+    }
+  }
+});

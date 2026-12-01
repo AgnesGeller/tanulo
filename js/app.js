@@ -1,9 +1,9 @@
-import { mountLearning } from './learning.js?v=1.3.0';
-import { PLANTS } from './plants.js';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.3.0';
-import { mountMatching } from './matching.js?v=1.3.0';
+import { mountLearning } from './learning.js?v=1.3.1';
+import { PLANTS } from './plants.js?v=1.3.1';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.3.1';
+import { mountMatching } from './matching.js?v=1.3.1';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.3.0';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.3.1';
 let learning;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -30,6 +30,12 @@ function readSaved() {
       if(validRound(r)){selectedKind=usableTask(r.current?.task)?r.current.task.kind:'recognition';r.kind=selectedKind;round=r;}
     }
   } catch { toast('A mentett gyakorlás nem olvasható. Új kört indíthatsz.'); }
+}
+function refreshPracticeTasks(){
+  for(const r of new Set([...Object.values(savedRounds),round].filter(Boolean))){
+    if(r.mode!=='practice'||!r.current||r.current.closed||r.contentVersion==='1.3.1')continue;
+    r.current.task=taskFor(r.current.card_id,r.kind||selectedKind);delete r.current.draft;delete r.current.matches;delete r.current.optionOrder;r.contentVersion='1.3.1';
+  }
 }
 function persist() {
   try {
@@ -368,7 +374,7 @@ function setupEvents(){
 async function init(){
   $('loginName').innerHTML='<option value="">Válaszd ki a neved</option>'+LOGIN_NAMES.map(([slug,name])=>`<option value="${slug}">${name}</option>`).join('');
   learning=mountLearning($('learningContent'),{onSuccess:()=>{unlockAudio().then(playSuccess);},onTasks:()=>navigate('home'),onError:toast});
-  readSaved();
+  readSaved();refreshPracticeTasks();
   if(!hasSession()){discardPaidRounds();if(round?.mode==='paid')round=null;persist();}
   setupEvents();renderHome();updateConnection();
   const initial=location.hash.slice(1);
