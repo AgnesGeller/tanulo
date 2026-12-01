@@ -94,3 +94,12 @@ A **supabase/verify-task-choice.sql** visszavont tranzakcióban ellenőrzi a kö
 A Telepítés gomb az elérhető böngészős telepítőt közvetlenül indítja. Ha a böngésző nem ad ilyen eseményt, a használt készülékhez és böngészőhöz tartozó telepítési lépéseket mutatja. Külön ikon- vagy forráskódletöltés nincs a dolgozói felületen. Az app telepítése és az asztali parancsikon megjelenése eltérő böngészős lépés lehet; a felület nem ígér automatikus asztali ikont.
 
 PC-s ellenőrző források: [Chrome telepítés és parancsikon](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=hu), [Edge telepítés és parancsikon](https://support.microsoft.com/en-gb/edge/install-manage-or-uninstall-apps-in-microsoft-edge).
+
+
+### Közvetlen telepítés, 1.2.3
+
+A Telepítés gomb elsőként a támogatott böngésző navigator.install() API-ját hívja, közvetlenül a kattintásból. Ez a dokumentumhoz kapcsolt saját Tanuló-manifestet használja, változatlan alkalmazásazonosítóval. Régebbi böngészőben a beforeinstallprompt esemény marad a tartalék megoldás. Egyik sem képes a rendszer telepítési jóváhagyását kihagyni. Nem módosítunk más telepített alkalmazást, böngészőtársítást vagy hostingot.
+
+Ha egyik telepítési lehetőség sem érhető el, a felület ezt röviden jelzi, és nem állítja, hogy telepítés történt; PC-n nem jelenít meg belső böngészőcímeket vagy fejlesztői útmutatót.
+
+Források: [Chrome – közvetlen telepítési API](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app), [Chrome – átfedő alkalmazáshatókörök korlátai](https://web.dev/articles/building-multiple-pwas-on-the-same-domain).

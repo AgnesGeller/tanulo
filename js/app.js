@@ -1,8 +1,8 @@
 import { PLANTS } from './plants.js';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.2';
-import { mountMatching } from './matching.js?v=1.2.2';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.3';
+import { mountMatching } from './matching.js?v=1.2.3';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.2';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.3';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plantFor=id=>PLANTS.find(p=>p.id===id);
@@ -289,32 +289,38 @@ function validRewards(list){return list.length===10&&list.every(n=>Number.isInte
 function csvCell(v){let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`;}
 function exportOffice(){if(!officeData)return;const rows=[['Név','Helyes válasz','Megszerezve (Ft)','Kifizetve (Ft)','Egyenleg (Ft)'],...officeData.members.map(m=>[m.name,m.correct,m.earned,m.paid,m.balance])];const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='tanulo-elszamolas.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function installationDetails(){
-  const ua=navigator.userAgent||'',ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
-  if(ios)return {steps:'Safariban nyisd meg a Tanulót. Koppints a Megosztás gombra, majd válaszd a „Főképernyőhöz adás” lehetőséget.',location:'A Tanuló a kék T ikonnal jelenik meg a főképernyőn.'};
-  if(android)return {steps:'A böngésző menüjében válaszd az „Alkalmazás telepítése” lehetőséget, majd erősítsd meg a telepítést.',location:'Telepítés után az alkalmazáslistában keresd a Tanuló kék T ikonját. Onnan a kezdőképernyőre is kiteheted.'};
-  const edge=/Edg\//.test(ua),chrome=/Chrome\//.test(ua);
-  if(edge)return {steps:'Edge-ben: ⋯ menü → További eszközök → Alkalmazások → Webhely telepítése alkalmazásként → Telepítés.',location:'Ha már telepítetted: edge://apps → Tanuló → Részletek. Itt teheted ki a Start menübe, a tálcára vagy az asztalra.'};
-  if(chrome)return {steps:'Chrome-ban: ⋮ menü → Átküldés, mentés és megosztás → Oldal telepítése alkalmazásként → Telepítés.',location:'Ha már telepítetted: chrome://apps → jobb kattintás a Tanulóra → Parancsikon létrehozása → Asztal. A kék T ikon az alkalmazáshoz tartozik.'};
-  return {steps:'A PC-s telepítéshez nyisd meg a Tanulót Chrome-ban vagy Edge-ben, majd kattints a „Telepítés” gombra.',location:'A telepített alkalmazást a böngésző alkalmazáslistájában találod. Innen asztali parancsikont is létrehozhatsz.'};
+  const ua=navigator.userAgent||'',ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios)return {steps:'Ezen a készüléken a böngésző nem enged közvetlen telepítést. A Tanulót a Megosztás → Főképernyőhöz adás művelettel telepítheted.',location:'A telepített alkalmazás a saját kék T ikonjával indítható.'};
+  return {steps:'A böngésző most nem teszi elérhetővé a telepítőt. Nem történt telepítés.',location:'A Tanulót közben továbbra is használhatod. A telepítés nem külön ikon vagy fájl letöltése.'};
 }
 function updateInstallUI(){
   const installed=installedThisVisit||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   const details=installationDetails();
   $('installDescription').textContent=installed?'A Tanuló már önálló alkalmazásként fut.':'Telepítsd a Tanulót, hogy a saját ikonjával, külön alkalmazásként indíthasd.';
-  $('installButton').hidden=installed||!installPrompt;$('installButton').disabled=installingApp;
-  $('installInstructions').hidden=installed||Boolean(installPrompt);$('installInstructions').textContent=details.steps;
+  $('installButton').hidden=installed||(!installPrompt&&typeof navigator.install!=='function');$('installButton').disabled=installingApp;
+  $('installInstructions').hidden=installed||Boolean(installPrompt)||typeof navigator.install==='function';$('installInstructions').textContent=details.steps;
   $('installLocation').textContent=details.location;
 }
 function showInstallHelp(){updateInstallUI();if(!$('toolsDialog').open)$('toolsDialog').showModal();}
 async function install(){
   if(installingApp)return;
-  if(!installPrompt){showInstallHelp();return;}
+  if(!installPrompt&&typeof navigator.install!=='function'){showInstallHelp();return;}
+  const webInstall=typeof navigator.install==='function';
   const prompt=installPrompt;installPrompt=null;installingApp=true;updateInstallUI();
   try{
+    if(webInstall){
+      await navigator.install();
+      if($('toolsDialog').open)$('toolsDialog').close();
+      toast('A Tanuló alkalmazás telepítése vagy megnyitása megtörtént.');
+      return;
+    }
     await prompt.prompt();const choice=await prompt.userChoice;
     if(choice.outcome==='accepted'){if($('toolsDialog').open)$('toolsDialog').close();toast('A telepítést jóváhagytad. A böngésző befejezi az alkalmazás telepítését.');}
     else {showInstallHelp();toast('A telepítést megszakítottad. A Tanulót továbbra is használhatod.');}
-  }catch{showInstallHelp();toast('A telepítőablak nem nyílt meg. A megjelenő lépésekkel a böngésző menüjéből telepítheted a Tanulót.');}
+  }catch(error){
+    if(error.name==='AbortError')toast('A telepítést megszakítottad, vagy a böngésző nem engedélyezte.');
+    else toast('A telepítőablak nem nyílt meg. Nem történt telepítés.');
+  }
   finally{installingApp=false;updateInstallUI();}
 }
 async function refreshApp(){
