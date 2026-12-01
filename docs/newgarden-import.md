@@ -43,3 +43,13 @@ Az első ellenőrzött adatlap, a Phyllostachys aurea (Arany bambusz), már hely
 A feldolgozás lépései: `python -X utf8 scripts/publish_newgarden.py`, majd `node scripts/sync_newgarden.mjs`. Az előbbi csak meglévő helyi képpel és jellemzőadatokkal rendelkező forrásrekordot enged át. A második összehangolja a szerver kérdésbankját és a friss telepítés SQL-forrását. Az SQL kizárólag tanulo_private.cards és meg nem kezdett saját kihívások tartalmát érinti.
 
 A frontend nem kér adatot vagy képet a New Garden oldaláról. A forráslinkek belső nyilvántartásban maradnak; nincs a dolgozót átirányító gomb. A kész adatmodul az offline csomagba kerül. Az új képek megnyitáskor töltődnek le, és legfeljebb a legutóbbi 80 kép marad az offline gyorsítótárban; a teljes kínálat nem töltődik le egyszerre a telefonra. A növénytár egyszerre legfeljebb 60 találatot rajzol ki; a továbbiak külön gombbal jelennek meg.
+
+## Folyamatos, ellenőrzött csomagok
+
+A `--publish-batches` opcióval a gyűjtő az első néhány kész adatlapot egyenként, utána ötös csomagokban beépíti és ellenőrzi. Az elkészült növényeket nem törli a részleges forráslista: latin név szerint összevon, és megtartja a korábbi azonosítókat. A két névmezős növényadatlapok teljes listája jelenleg 1526 címet tartalmaz; ez még nem ennyi kész tananyag. A külön kezelt, egy névmezős tételek között fűmagcsomagok és ellenőrzendő hagymás csomag is van.
+
+A feltöltés csak a Tanuló repository main ágáról futhat, a távoli mainnel egyező állapotból. Más fejlesztési módosítás esetén nem nyúl a munkához. Minden csomag verziót vált, frissíti a helyi képek listáját, előállítja a Tanuló saját SQL-kérdésbankját és futtatja a teszteket. Csak sikeres ellenőrzés után commitol és pushol. Az adatbázishoz a háttérfolyamatnak nincs kulcsa vagy hozzáférése: a generált saját SQL-adatcsomagot külön, ellenőrzött Supabase-művelettel kell alkalmazni. A tárhely beállításait nem változtatja meg.
+
+Feltöltési hiba vagy más folyamat szerkesztése esetén `publish-error.json` készül az ideiglenes gyorsítótárban. A feltöltés megáll, az adatgyűjtés folytatódik. Az első három egymást követő szerkezeti hiba után maga a gyűjtés is megáll. A futáshoz a számítógépnek bekapcsolva kell maradnia; megszakítás után a meglévő gyorsítótárból folytatható.
+
+A tanulási katalógus a ténylegesen tanulható növények számát külön mutatja a kerti alapleckék számától. A növények között magyar és latin névvel is lehet keresni, és egyszerre legfeljebb 60 sor jelenik meg.

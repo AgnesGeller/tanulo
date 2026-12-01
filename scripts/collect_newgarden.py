@@ -112,7 +112,7 @@ class Fetcher:
         self.delay=max(120,self.rules.crawl_delay('*') or 120)
 
 
-def collect(index_only=False, cached_profiles=False):
+def collect(index_only=False, cached_profiles=False, publish_batches=False):
     fetcher=Fetcher()
     fetcher.robots()
     status_path=CACHE/'status.json'
@@ -147,12 +147,32 @@ def collect(index_only=False, cached_profiles=False):
     if index_only:return
     status['stage']='profiles'
     profiles=[]
+    publishing=publish_batches
+    parse_errors=0
     for row in plants.values():
-        plant=plant_page(fetcher.fetch(row['url']),row['url'])
+        try:
+            plant=plant_page(fetcher.fetch(row['url']),row['url'])
+        except urllib.error.HTTPError as error:
+            if error.code not in (404,410):raise
+            status['missing'].append({'url':row['url'],'reason':'Az adatlap már nem elérhető.'})
+            atomic_json(status_path,status)
+            continue
+        except ValueError as error:
+            parse_errors+=1
+            status['missing'].append({'url':row['url'],'reason':str(error)})
+            atomic_json(status_path,status)
+            if parse_errors>=3:raise ValueError('Három egymást követő adatlap szerkezete nem olvasható; ellenőrzés szükséges.')
+            continue
+        parse_errors=0
         if not plant['facts']:
             status['missing'].append({'latin':plant['latin'],'reason':'Nincs jellemzőtáblázat.'})
         if plant['imageUrl']:
-            image=fetcher.fetch(plant['imageUrl'],binary=True)
+            try:image=fetcher.fetch(plant['imageUrl'],binary=True)
+            except urllib.error.HTTPError as error:
+                if error.code not in (404,410):raise
+                status['missing'].append({'latin':plant['latin'],'reason':'A forrás képe nem érhető el.'})
+                atomic_json(status_path,status)
+                continue
             suffix=Path(urllib.parse.urlparse(plant['imageUrl']).path).suffix.lower()
             if suffix not in ('.jpg','.jpeg','.png','.webp'):
                 raise ValueError('Ismeretlen képformátum.')
@@ -171,12 +191,23 @@ def collect(index_only=False, cached_profiles=False):
             'collectedAt':time.strftime('%Y-%m-%d'),'status':status,'plants':profiles})
         atomic_json(status_path,status)
         print(json.dumps({k:v for k,v in status.items() if k!='missing'},ensure_ascii=False),flush=True)
+        if publishing and (len(profiles)<=5 or len(profiles)%5==0):
+            try:
+                from release_newgarden import release
+                release()
+            except Exception as error:
+                publishing=False
+                atomic_json(CACHE/'publish-error.json',{'error':str(error),'time':time.time()})
+                print('A feltöltés ellenőrzést igényel; az adatgyűjtés folytatódik.',flush=True)
     status.update(stage='review',complete=not cached_profiles and not status['missing'])
     # Még nem publikált tananyag: a forrásleírásokból szerkesztett saját
     # tanulószöveget és a feladatokat ellenőrzés után kell hozzáadni.
     atomic_json(REPO/'data'/'newgarden-source-facts.json',{
         'collectedAt':time.strftime('%Y-%m-%d'), 'status':status, 'plants':profiles})
     atomic_json(status_path,status)
+    if publishing:
+        from release_newgarden import release
+        release()
 
 
 if __name__=='__main__':
@@ -192,8 +223,9 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--index-only',action='store_true')
     parser.add_argument('--cached-profiles',action='store_true')
+    parser.add_argument('--publish-batches',action='store_true')
     args=parser.parse_args()
-    try:collect(args.index_only,args.cached_profiles)
+    try:collect(args.index_only,args.cached_profiles,args.publish_batches)
     except Exception as error:
         atomic_json(CACHE/'error.json',{'error':str(error),'time':time.time()})
         raise

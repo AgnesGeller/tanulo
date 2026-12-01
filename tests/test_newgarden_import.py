@@ -1,6 +1,11 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import sys
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).parents[1]/'scripts'))
+import publish_newgarden
+import release_newgarden
 
 SPEC=importlib.util.spec_from_file_location('newgarden',Path(__file__).parents[1]/'scripts/collect_newgarden.py')
 module=importlib.util.module_from_spec(SPEC)
@@ -8,6 +13,32 @@ SPEC.loader.exec_module(module)
 
 
 class NewGardenImportTests(unittest.TestCase):
+    def test_partial_batch_keeps_previous_plants_and_stable_ids(self):
+        previous=[{'id':'first','latin':'Acer palmatum','aliases':['Japán juhar']}]
+        fresh=[{'id':'changed','latin':'Acer   palmatum','aliases':['Uj név']},
+               {'id':'second','latin':'Taxus baccata','aliases':['Tiszafa']}]
+        records=publish_newgarden.merge_records(previous,fresh)
+        self.assertEqual(len(records),2)
+        self.assertEqual(records[0]['id'],'first')
+        self.assertEqual(records[0]['aliases'],['Japán juhar','Uj név'])
+        self.assertEqual(len(publish_newgarden.merge_records(records,[])),2)
+
+    def test_automatic_publish_refuses_other_project_or_unrelated_edit(self):
+        for remote,changes in [('https://github.com/AgnesGeller/napi.git\n',''),
+                               ('https://github.com/AgnesGeller/tanulo.git\n',' M js/app.js\0')]:
+            def fake_run(args,timeout=120):
+                if args[1]=='remote':return remote
+                if args[1]=='branch':return 'main\n'
+                if args[1]=='status':return changes
+                raise AssertionError('Nem szabad hálózati vagy író műveletig eljutni.')
+            with patch.object(release_newgarden,'run',side_effect=fake_run):
+                with self.assertRaises(RuntimeError):release_newgarden.preflight()
+
+    def test_only_collected_assets_are_allowed_as_preexisting_changes(self):
+        self.assertTrue(release_newgarden.safe_generated_path('assets/newgarden/ng-0123456789abcdef.jpg'))
+        for path in ['js/app.js','.env','supabase/setup.sql','assets/newgarden/../../app.js']:
+            self.assertFalse(release_newgarden.safe_generated_path(path))
+
     def test_separate_latin_and_hungarian_names_and_keep_cultivar(self):
         source='''<div id="prodPanelRowN1"><a href="https://webshop.newgarden.hu/a-n1">
         <h6><span class="prodNameFirst">Acer palmatum 'Orange Dream'</span>

@@ -1,6 +1,6 @@
 import { isCorrect } from './domain.js';
-import { PLANTS } from './plants.js?v=1.4.3';
-import { taskFor } from './tasks.js?v=1.4.3';
+import { PLANTS } from './plants.js?v=1.4.4';
+import { taskFor } from './tasks.js?v=1.4.4';
 
 const read=(title,...lines)=>({type:'read',title,lines});
 const question=(prompt,answers,explanation,options)=>({type:options?'choice':'text',prompt,answers,explanation,options});
@@ -30,7 +30,7 @@ export const LESSONS=[
   basics('drainage','Vízelvezetés',['A tartósan megálló víz nemcsak a burkolatot, hanem a növények gyökereit is károsíthatja. A víz útját a teljes területen kell megérteni.'],['Eső után figyeld meg, honnan folyik és hol áll meg a víz.','A terep és a burkolat lejtését a terv szerint alakítsd. A vizet ne vezesd ellenőrzés nélkül épülethez vagy szomszédos területre.'],'Mit figyelsz meg eső után?','A víz útját és a pangó vizes helyeket',['Csak a talajfelszín száraz foltjait','Csak a korábbi öntözés időpontját'],'Hogyan nevezzük az egy helyben megálló vizet? ___ víz.',['pangó'],'A pangó víz levegőtlenné teheti a talajt. A vízelvezetést tervezetten kell megoldani.'),
   basics('seasons','Évszakos teendők',['A kertészeti naptár támpont, de az időjárás és a növény állapota is számít. Fagyos, átázott vagy hőstresszes körülmények között más lehet a helyes teendő.'],['Tavasszal figyeld az induló növekedést; nyáron a vízellátást és a hőstresszt; ősszel a telelés előkészítését.','Metszési időpontot növényenként válassz. A lehullott levelekből az egészséges anyag megfelelő helyen hasznosítható.'],'Mit nézel a naptár mellett?','Az időjárást és a növény állapotát',['Csak az előző évi munkanaptárt','Csak a növény vásárláskori méretét'],'Melyik évszakban különösen fontos a hőstressz figyelése?',['nyáron','nyár'],'Nyáron a hőség és a szárazság külön figyelmet igényel. A munkát mindig a körülményekhez igazítsd.'),
   basics('safety','Biztonságos kerti munka',['Munkakezdés előtt ellenőrizd a gépet, a védőburkolatokat, a munkaterületet és az előírt védőfelszerelést. Csak olyan gépet használj, amelynek kezelésére felkészítettek.'],['Tisztítás vagy elakadás megszüntetése előtt állítsd le és a használati útmutató szerint válaszd le az energiaforrásról a gépet. Várd meg a mozgó részek teljes megállását.','A megfelelő szem-, hallás-, kéz- és lábvédelem a feladattól függ. A közelben álló embereket is védeni kell.'],'Mikor tisztítod a gép mozgó részei környékét?','Leállítás és biztonságos leválasztás után',['Alapjáraton működő gépnél','Csak a forgás lassulását megvárva'],'Minek kell teljesen megállnia tisztítás előtt? A ___ részeknek.',['mozgó','forgó'],'A kikapcsolás önmagában nem minden gépnél elég: kövesd a biztonságos leválasztás használati útmutatóban leírt módját.'),
-  ...PLANTS.map((p,i)=>{const gap=taskFor(p.id,'gap');return {id:`plant-${p.id}`,group:'plants',title:p.name,steps:[
+  ...PLANTS.map((p,i)=>{const gap=taskFor(p.id,'gap');return {id:`plant-${p.id}`,group:'plants',title:p.source==='newgarden'?`${p.name} · ${p.latin}`:p.name,steps:[
     {...read(p.name,p.latin,p.clue),image:p.image},
     {...question('Melyik növény ez?',p.aliases,`${p.name}. ${p.clue}`,[p.name,...[...new Set(PLANTS.map(other=>other.name))].filter(name=>!isCorrect(name,p.aliases)).slice(0,2)]),image:p.image},
     read('A növény jellemzői',...(p.facts?p.description.slice(0,5):[`Fény: ${p.light}. Víz: ${p.water}. Méret: ${p.size}. Virágzás: ${p.bloom}.`,p.care,p.health])),
