@@ -4,7 +4,7 @@ Mobilra optimalizált, telepíthető tanulókártya-app Bootstrap CSS-sel és va
 
 ## Használat
 
-- **Feladatok a főoldalon:** megnyitás után rögtön feladat és jutalom látszik. Körönként legfeljebb öt feladat: növényfelismerés, mondatkiegészítés és három pár összekötése, váltakozva.
+- **Feladatok a főoldalon:** megnyitás után rögtön feladat és jutalom látszik. A főoldal három külön gombjával rögtön választható növényfelismerés, mondatkiegészítés vagy három pár összekötése. A kiválasztott típusból legfeljebb öt feladat alkot egy kört. Típusonként megmarad a félbehagyott kör, a párok és az elhasznált próbálkozások; más feladat megoldása nem előfeltétel.
 - **Párosítás:** húzás vagy koppintás a növényre, majd a teendőre. Mindhárom helyes pár együtt egy jutalmat ér. A napi és tízalkalmas növényenkénti keret közös a három típusnál.
 - Egy első válasz és **három újrapróbálkozás**, összesen négy beküldés. A helyes válasz azonnal lezárja a feladatot.
 - Helyes válasznál háromhangú sikerjelzés, rövid vizuális visszajelzés és jutalom. A hang kikapcsolható; a csökkentett mozgás beállítását tiszteletben tartja.
@@ -36,7 +36,7 @@ A kilenc név kizárólag saját `@tanulo.diszkertek.hu` azonosítójú Supabase
 
 A meglévő GitHub Pages továbbra is a `main` ág gyökerét publikálja. Nincs új hosting, build vagy frontend framework.
 
-1. Új adatbázisban a **supabase/setup.sql** a teljes telepítő. A korábbi Tanuló-verzió frissítésére a **supabase/own-login.sql** szolgál. A kettő közül az adott állapothoz illőt kell futtatni. Saját belépéses Tanuló frissítésére a **supabase/mixed-tasks.sql** szolgál. Régi belépésnél előbb own-login.sql, majd mixed-tasks.sql. A setup.sql már mindent tartalmaz. Az own-login.sql fájlt ne futtasd újra a vegyes feladatok után, mert régebbi API-definíciót tartalmaz. Csak `tanulo_private` és `public.tanulo_*` objektumok módosulnak.
+1. Új adatbázisban a **supabase/setup.sql** a teljes telepítő. A korábbi Tanuló-verzió frissítésére a **supabase/own-login.sql** szolgál. A kettő közül az adott állapothoz illőt kell futtatni. Saját belépéses Tanuló frissítésére a **supabase/mixed-tasks.sql** szolgál. Régi belépésnél előbb own-login.sql, majd mixed-tasks.sql. A **supabase/task-choice.sql** adja a közvetlen típusválasztást: meglévő 1.1.0 verzión csak ezt kell futtatni, régebbi verzión a mixed-tasks.sql után következik. A setup.sql már mindent tartalmaz. Az own-login.sql fájlt ne futtasd újra a vegyes feladatok után, mert régebbi API-definíciót tartalmaz. Csak `tanulo_private` és `public.tanulo_*` objektumok módosulnak.
 2. A PIN-ek megadásához a tulajdonos a saját gépén futtatja:
 
 ```powershell
@@ -80,8 +80,11 @@ Kiegészítő szakmai források: [RHS – levendula](https://www.rhs.org.uk/plan
 
 Minden favicon, PWA-ikon és megosztási előnézet a Tanuló saját kék négyzetes, fehér T betűs jelét használja.
 
-## A vegyes feladatok szerveres ellenőrzése
+## A feladatok szerveres ellenőrzése
 
 A **supabase/verify-mixed.sql** saját Tanuló-identitással, egy visszavont tranzakción belül tesztel. Mindhárom típust, a megoldás nélküli feladatkiadást, az újrapróbálkozást, a díjhamisítás elutasítását, az ismételt beküldést és a közös tízes keretet vizsgálja. A teszt végén sem munkamenet, sem jutalom nem marad. A régi verify.sql már nem aktivál más alkalmazáshoz kapcsolt tagságot.
 
 A megosztott projekt más alkalmazásaihoz és a deployment beállításaihoz az 1.1.0 frissítés nem nyúl.
+
+
+A **supabase/verify-task-choice.sql** visszavont tranzakcióban ellenőrzi a közvetlen típusválasztást, a félbehagyott feladat visszaadását, a próbálkozásmegőrzést és a közös napi keretet. Típusonként legfeljebb egy nyitott feladat lehet, egymástól különböző növényekkel. Ugyanazon növény kerete nem többszöröződik meg a választógomboktól. A szerver a felhasználó sorzárával és két egyedi indexszel védi a párhuzamos kiadást.

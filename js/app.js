@@ -1,25 +1,55 @@
 import { PLANTS } from './plants.js';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.1.0';
-import { mountMatching } from './matching.js?v=1.1.0';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.0';
+import { mountMatching } from './matching.js?v=1.2.0';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.1.0';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.0';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plantFor=id=>PLANTS.find(p=>p.id===id);
-const STORAGE='tanulo-practice-v1', ROUND_STORAGE='tanulo-round-v1';
+const STORAGE='tanulo-practice-v1', ROUND_STORAGE='tanulo-round-v1', ROUNDS_STORAGE='tanulo-rounds-v2';
+let selectedKind='recognition',savedRounds={};
+const roundSlot=(mode,userId,kind)=>[mode,mode==='paid'?userId:'local',kind].join(':');
+function validRound(r){return r&&['practice','paid'].includes(r.mode)&&Array.isArray(r.results)&&r.results.length<=5&&Array.isArray(r.queue)&&r.queue.every(id=>plantFor(id))&&(!r.current||plantFor(r.current.card_id));}
+function discardPaidRounds(){for(const key of Object.keys(savedRounds))if(savedRounds[key].mode==='paid')delete savedRounds[key];}
 let practice={correct:0,rewards:0,progress:{},history:[],sound:true};
 let round=null, official=null, officeData=null, busy=false, audio=null, audioReady=false, installPrompt=null, swRegistration=null, activeView='home', toastTimer, reloadOnControllerChange=false, loginAvailability=null, loginAvailabilityRequest=0;
 function readSaved() {
   try {
     const p=JSON.parse(localStorage.getItem(STORAGE)||'null');
     if(p && Number.isInteger(p.correct)&&p.correct>=0&&Number.isInteger(p.rewards)&&p.rewards>=0) practice={...practice,...p,progress:p.progress&&typeof p.progress==='object'?p.progress:{},history:Array.isArray(p.history)?p.history.slice(0,40):[]};
-    const r=JSON.parse(localStorage.getItem(ROUND_STORAGE)||'null');
-    if(r && ['practice','paid'].includes(r.mode)&&Array.isArray(r.results)&&r.results.length<=5&&Array.isArray(r.queue)&&r.queue.every(id=>plantFor(id))&&(!r.current||plantFor(r.current.card_id))) round=r;
+    const stored=JSON.parse(localStorage.getItem(ROUNDS_STORAGE)||'null');
+    if(stored&&TASK_KINDS.includes(stored.selectedKind)&&stored.rounds&&typeof stored.rounds==='object'){
+      selectedKind=stored.selectedKind;
+      for(const [key,value] of Object.entries(stored.rounds))if(validRound(value)&&TASK_KINDS.includes(value.kind)&&key===roundSlot(value.mode,value.userId,value.kind))savedRounds[key]=value;
+      if(validRound(savedRounds[stored.currentSlot]))round=savedRounds[stored.currentSlot];
+    }else{
+      const r=JSON.parse(localStorage.getItem(ROUND_STORAGE)||'null');
+      if(validRound(r)){selectedKind=usableTask(r.current?.task)?r.current.task.kind:'recognition';r.kind=selectedKind;round=r;}
+    }
   } catch { toast('A mentett gyakorlás nem olvasható. Új kört indíthatsz.'); }
 }
 function persist() {
-  try { localStorage.setItem(STORAGE,JSON.stringify(practice)); if(round) localStorage.setItem(ROUND_STORAGE,JSON.stringify(round)); else localStorage.removeItem(ROUND_STORAGE); }
-  catch { toast('A böngésző nem tudja menteni a gyakorlást. A céges eredményeket továbbra is a szerver őrzi.'); }
+  try {
+    localStorage.setItem(STORAGE,JSON.stringify(practice));
+    if(round){round.kind=selectedKind;savedRounds[roundSlot(round.mode,round.userId,selectedKind)]=round;localStorage.setItem(ROUND_STORAGE,JSON.stringify(round));}
+    else localStorage.removeItem(ROUND_STORAGE);
+    localStorage.setItem(ROUNDS_STORAGE,JSON.stringify({selectedKind,currentSlot:round?roundSlot(round.mode,round.userId,selectedKind):null,rounds:savedRounds}));
+  }catch{toast('A böngésző nem tudja menteni a gyakorlást. A céges eredményeket továbbra is a szerver őrzi.');}
+}
+async function chooseTask(kind){
+  if(busy||!TASK_KINDS.includes(kind))return;
+  persist();selectedKind=kind;
+  const mode=official&&navigator.onLine?'paid':'practice';
+  round=savedRounds[roundSlot(mode,official?.profile.id,kind)]||null;
+  persist();renderHome();
+  if(round?.current){
+    if(mode==='paid'&&!round.current.closed&&!round.current.pending){
+      setBusy(true);
+      try{const data=await rpc('begin_mixed',{kind});if(data.challenge){round.current=round.current.id===data.challenge.id?{...round.current,...data.challenge}:{...data.challenge};persist();}}
+      catch(err){toast(err.message);}finally{setBusy(false);}
+    }
+    renderQuestion();navigate('home');
+  }else await startRound();
 }
 function toast(message) { clearTimeout(toastTimer); $('toast').textContent=message; $('toast').hidden=false; toastTimer=setTimeout(()=>$('toast').hidden=true,6500); }
 function showFeedback(message,wrong=false) { $('feedback').innerHTML=message; $('feedback').classList.toggle('wrong',wrong); $('feedback').hidden=false; }
@@ -27,6 +57,7 @@ function setBusy(value) {
   busy=value;
   for(const id of ['anotherRound','submitAnswer','nextButton','loginSubmit','adminSubmit','retryNetworkButton','sessionAction','cardsStartButton','taskRetry']) $(id).disabled=value;
   $('loginSubmit').disabled=value||loginAvailability===false||loginAvailability==='checking';
+  document.querySelectorAll('[data-task-kind]').forEach(button=>button.disabled=value);
   document.querySelectorAll('#matchingTask button').forEach(button=>button.disabled=value||Boolean(round?.current?.pending));
 }
 function showView(view) {
@@ -43,6 +74,7 @@ function showView(view) {
 function navigate(view) { if(location.hash===`#${view}`)showView(view); else location.hash=view; }
 function currentTotals() { return official?{correct:official.correct||0,rewards:official.balance||0}:practice; }
 function renderHome() {
+  document.querySelectorAll('[data-task-kind]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.taskKind===selectedKind)));
   $('cardCount').textContent=PLANTS.length+' TANULÓKÁRTYA';
   $('sessionAction').textContent=hasSession()?'Kilépés':'Belépés';
   $('sessionLabel').textContent=official?official.profile.name+' · '+formatMoney(official.balance)+' elszámolásra vár':hasSession()?'Belépés ellenőrzése…':'Szabad gyakorlás';
@@ -57,10 +89,10 @@ function renderCards() {
 }
 function openPlant(id) {
   const p=plantFor(id); if(!p)return;
-  $('cardDialogContent').innerHTML=`<div id="plantFront"><img class="plant-detail-image" src="${p.image}" alt="${esc(p.name)}"><div class="plant-detail-copy"><span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p></div></div><div id="plantBack" class="plant-detail-copy" hidden><p class="eyebrow">A KÁRTYA HÁTOLDALA</p><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p>${careHTML(p)}</div><div class="plant-card-actions"><button id="flipCard" class="btn btn-outline-forest w-100" type="button" aria-pressed="false" aria-controls="plantFront plantBack">Megfordítás: gondozási tudnivalók ↻</button><p class="small-note">Ez a tanulókártya. Jutalom a feladatok helyes megoldásáért jár.</p><button id="cardStartButton" class="btn btn-start" type="button">Vegyes feladatok indítása →</button></div>`;
+  $('cardDialogContent').innerHTML=`<div id="plantFront"><img class="plant-detail-image" src="${p.image}" alt="${esc(p.name)}"><div class="plant-detail-copy"><span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p></div></div><div id="plantBack" class="plant-detail-copy" hidden><p class="eyebrow">A KÁRTYA HÁTOLDALA</p><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p>${careHTML(p)}</div><div class="plant-card-actions"><button id="flipCard" class="btn btn-outline-forest w-100" type="button" aria-pressed="false" aria-controls="plantFront plantBack">Megfordítás: gondozási tudnivalók ↻</button><p class="small-note">Ez a tanulókártya. Jutalom a feladatok helyes megoldásáért jár.</p><button id="cardStartButton" class="btn btn-start" type="button">Feladatokhoz →</button></div>`;
   $('cardDialog').showModal();
   $('flipCard').addEventListener('click',()=>{ const back=$('plantBack'),showBack=back.hidden;back.hidden=!showBack;$('plantFront').hidden=showBack;$('flipCard').setAttribute('aria-pressed',String(showBack));$('flipCard').textContent=showBack?'Vissza a növény képéhez ↻':'Megfordítás: gondozási tudnivalók ↻';$('cardDialog').scrollTop=0; });
-  $('cardStartButton').addEventListener('click',()=>{$('cardDialog').close();startRound();});
+  $('cardStartButton').addEventListener('click',()=>{$('cardDialog').close();navigate('home');});
 }
 async function unlockAudio() {
   if(!practice.sound)return;
@@ -81,10 +113,10 @@ async function startRound() {
   setBusy(true);$('taskError').hidden=true;$('taskLoading').hidden=false;$('taskBody').hidden=true;
   const version=sessionVersion();
   try {
-    const next={mode:official&&navigator.onLine?'paid':'practice',userId:official?.profile.id||null,results:[],money:0,streak:0,best:0,queue:shuffle(PLANTS.map(p=>p.id)),current:null};
+    const next={kind:selectedKind,mode:official&&navigator.onLine?'paid':'practice',userId:official?.profile.id||null,results:[],money:0,streak:0,best:0,queue:shuffle(PLANTS.map(p=>p.id)),current:null};
     if(hasSession()&&!official)throw new Error('A belépés ellenőrzése még nem sikerült. Próbáld újra internetkapcsolattal, vagy lépj ki a szabad gyakorláshoz.');
     if(next.mode==='paid'){
-      const data=await rpc('begin_mixed');
+      const data=await rpc('begin_mixed',{kind:selectedKind});
       if(version!==sessionVersion())return;
       if(data.challenge)next.current={...data.challenge};else{next.mode='practice';toast('Mára nincs több jutalmazható növény. Most kifizetés nélkül gyakorolhatsz.');}
     }
@@ -95,7 +127,7 @@ async function startRound() {
 }
 function practiceQuestion() {
   const id=round.queue.shift();if(!id)return;
-  round.current={id:crypto.randomUUID(),card_id:id,task:taskFor(id,TASK_KINDS[round.results.length%3]),attempts:0,closed:false,correct:false,amount:rewardAt(practice.progress[id]?.rounds||0)};
+  round.current={id:crypto.randomUUID(),card_id:id,task:taskFor(id,selectedKind),attempts:0,closed:false,correct:false,amount:rewardAt(practice.progress[id]?.rounds||0)};
 }
 function renderQuestion() {
   const q=round?.current,p=plantFor(q?.card_id);if(!p)return;
@@ -117,7 +149,7 @@ function renderQuestion() {
   if(task.kind==='gap')$('gapSentence').innerHTML=task.prompt.split('___').map(esc).join('<span class="gap-blank" aria-label="hiányzó szó">?</span>');
   $('textAnswer').hidden=matching;$('matchingTask').hidden=!matching;
   $('answerInput').required=!matching;$('answerLabel').textContent=recognition?'A növény magyar neve':'A hiányzó szó';
-  $('answerInput').readOnly=Boolean(q.pending);$('answerInput').value=q.pending?.answer&&!matching?q.pending.answer:'';
+  $('answerInput').readOnly=Boolean(q.pending);$('answerInput').value=matching?'':q.pending?.answer||q.draft||'';
   $('attemptDots').innerHTML=Array.from({length:MAX_ATTEMPTS},(_,i)=>'<span class="'+(i<q.attempts?'used':'')+'"></span>').join('');
   $('attemptText').textContent=q.closed?'Feladat lezárva':q.attempts?'Még '+(MAX_ATTEMPTS-q.attempts)+' próbálkozásod maradt.':'Első válasz + 3 újrapróbálkozás';
   $('answerForm').hidden=q.closed;$('feedback').hidden=true;$('nextButton').hidden=!q.closed;$('answerDetails').hidden=!q.closed;$('answerDetails').open=false;
@@ -154,10 +186,10 @@ async function submitAnswer(event) {
     let result;
     if(round.mode==='paid') {
       if(!q.pending)q.pending={request_id:crypto.randomUUID(),challenge_id:q.id,answer};
-      persist();result=await rpc('answer',q.pending);q.pending=null;q.attempts=result.attempts;q.solution=result.solution;q.canceled=result.canceled;
+      persist();result=await rpc('answer',q.pending);q.pending=null;q.draft='';q.attempts=result.attempts;q.solution=result.solution;q.canceled=result.canceled;
       if(result.closed)recordClosed(result.correct,result.awarded||0);
       if(result.state)official=result.state;
-    } else { q.attempts++;const correct=checkTask(task,answer);result={closed:correct||q.attempts>=MAX_ATTEMPTS,correct};if(result.closed)recordClosed(correct,correct?q.amount:0); }
+    } else { q.draft='';q.attempts++;const correct=checkTask(task,answer);result={closed:correct||q.attempts>=MAX_ATTEMPTS,correct};if(result.closed)recordClosed(correct,correct?q.amount:0); }
     persist();renderQuestion();renderHome();
     if(!result.closed){(task.kind==='matching'?$('matchingTask').querySelector('button'):$('answerInput')).focus({preventScroll:true});}
     else $('nextButton').focus({preventScroll:true});
@@ -168,7 +200,7 @@ async function nextQuestion() {
   if(round.results.length>=5){round.current=null;persist();navigate('results');return;}
   setBusy(true);
   try {
-    if(round.mode==='paid') { const data=await rpc('begin_mixed'); if(!data.challenge){round.current=null;persist();navigate('results');return;}round.current={...data.challenge}; }
+    if(round.mode==='paid') { const data=await rpc('begin_mixed',{kind:selectedKind}); if(!data.challenge){round.current=null;persist();navigate('results');return;}round.current={...data.challenge}; }
     else practiceQuestion();
     persist();renderQuestion(); window.scrollTo({top:0,behavior:'instant'});
   }catch(err){toast(err.message);}finally{setBusy(false);}
@@ -237,6 +269,7 @@ function signOut() {
   const version=sessionVersion();
   official=null;officeData=null;
   $('officeMembers').replaceChildren();$('progressStats').replaceChildren();$('historyList').replaceChildren();
+  discardPaidRounds();
   if(round?.mode==='paid'){round=null;persist();}
   renderHome();navigate('home');
   toast('Kiléptél ezen az eszközön.');
@@ -274,6 +307,8 @@ async function refreshApp(){
 }
 function updateConnection(){if(!navigator.onLine){$('connection').hidden=false;$('connection').textContent='Nincs internetkapcsolat. A kártyákat és a szabad gyakorlást továbbra is használhatod.';}else{$('connection').hidden=true;}}
 function setupEvents(){
+  $('answerInput').addEventListener('input',()=>{if(round?.current&&!round.current.pending){round.current.draft=$('answerInput').value;persist();}});
+  document.querySelectorAll('[data-task-kind]').forEach(button=>button.addEventListener('click',()=>chooseTask(button.dataset.taskKind)));
   window.addEventListener('hashchange',()=>{const view=location.hash.slice(1);showView(['home','cards','play','results','progress','office'].includes(view)?view:'home');});
   document.addEventListener('click',event=>{const opener=event.target.closest('[data-open]');if(opener){$(opener.dataset.open).showModal();if(opener.dataset.open==='loginDialog')updateLoginAvailability();}const closer=event.target.closest('[data-close]');if(closer)closer.closest('dialog').close();const tile=event.target.closest('[data-plant]');if(tile)openPlant(tile.dataset.plant);const member=event.target.closest('[data-member]');if(member)openMember(member.dataset.member);});
   document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}));
@@ -281,7 +316,7 @@ function setupEvents(){
   $('zoomButton').addEventListener('click',()=>{$('zoomImage').src=$('questionPhoto').src;$('zoomDialog').showModal();});
   $('loginName').addEventListener('change',updateLoginAvailability);
   $('loginDialog').addEventListener('close',()=>{$('loginPin').value='';});
-  $('loginForm').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;setBusy(true);$('loginSubmit').textContent='Belépés…';$('loginError').hidden=true;try{const data=await login($('loginName').value,$('loginPin').value);official=data;$('loginPin').value='';$('loginDialog').close();if(round?.mode==='practice'){round=null;persist();}if(round?.mode==='paid'&&round.userId!==official.profile.id){round=null;persist();}renderHome();toast(`Szia, ${official.profile.name}! Indulhat a jutalmazott tanulás.`);}catch(err){$('loginError').textContent=err.message;$('loginError').hidden=false;}finally{$('loginSubmit').textContent='Belépek →';setBusy(false);if(activeView==='home'&&!round?.current)startRound();}});
+  $('loginForm').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;setBusy(true);$('loginSubmit').textContent='Belépés…';$('loginError').hidden=true;try{const data=await login($('loginName').value,$('loginPin').value);official=data;discardPaidRounds();$('loginPin').value='';$('loginDialog').close();if(round?.mode==='practice'){round=null;persist();}if(round?.mode==='paid'&&round.userId!==official.profile.id){round=null;persist();}renderHome();toast(`Szia, ${official.profile.name}! Indulhat a jutalmazott tanulás.`);}catch(err){$('loginError').textContent=err.message;$('loginError').hidden=false;}finally{$('loginSubmit').textContent='Belépek →';setBusy(false);if(activeView==='home'&&!round?.current)startRound();}});
   $('logoutButton').addEventListener('click',signOut);
   $('sessionAction').addEventListener('click',()=>{if(hasSession())signOut();else {$('loginDialog').showModal();updateLoginAvailability();}});
   $('syncButton').addEventListener('click',()=>syncState(true));$('refreshButton').addEventListener('click',refreshApp);$('installButton').addEventListener('click',install);$('adminAction').addEventListener('change',adminActionChanged);$('adminForm').addEventListener('submit',adminSubmit);$('exportButton').addEventListener('click',exportOffice);
@@ -292,7 +327,7 @@ function setupEvents(){
 async function init(){
   $('loginName').innerHTML='<option value="">Válaszd ki a neved</option>'+LOGIN_NAMES.map(([slug,name])=>`<option value="${slug}">${name}</option>`).join('');
   readSaved();
-  if(round?.mode==='paid'&&!hasSession()){round=null;persist();}
+  if(!hasSession()){discardPaidRounds();if(round?.mode==='paid')round=null;persist();}
   setupEvents();renderHome();updateConnection();
   const initial=location.hash.slice(1);
   $('taskBody').hidden=true;$('taskLoading').hidden=true;
@@ -301,7 +336,7 @@ async function init(){
     if(round?.mode==='paid'&&round.userId!==official?.profile.id){round=null;persist();}
     if(round?.mode==='practice'&&official){round=null;persist();}
     if(round?.mode==='paid'&&!round.current?.closed&&official){
-      try{const data=await rpc('begin_mixed');if(data.challenge){round.current={...round.current,...data.challenge};persist();}}catch(err){toast(err.message);}
+      try{const data=await rpc('begin_mixed',{kind:selectedKind});if(data.challenge){round.current=round.current.id===data.challenge.id?{...round.current,...data.challenge}:{...data.challenge};persist();}}catch(err){toast(err.message);}
     }
   }
   showView(['cards','progress','office','play','results'].includes(initial)?initial:'home');
