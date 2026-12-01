@@ -1,6 +1,6 @@
 import { isCorrect } from './domain.js';
-import { PLANTS } from './plants.js?v=1.4.9';
-import { taskFor } from './tasks.js?v=1.4.9';
+import { PLANTS } from './plants.js?v=1.4.10';
+import { taskFor } from './tasks.js?v=1.4.10';
 
 const read=(title,...lines)=>({type:'read',title,lines});
 const question=(prompt,answers,explanation,options)=>({type:options?'choice':'text',prompt,answers,explanation,options});

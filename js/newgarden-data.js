@@ -290,5 +290,77 @@ export const NEW_GARDEN_PLANTS = [
       "örökzöld"
     ],
     "source": "newgarden"
+  },
+  {
+    "id": "ng-f3d3eeb50e217c43",
+    "name": "Japán nyílbambusz",
+    "latin": "Pseudosasa japonica 'Variegata'",
+    "aliases": [
+      "Japán nyílbambusz"
+    ],
+    "category": "Növényismeret",
+    "image": "assets/newgarden/ng-f3d3eeb50e217c43.jpg",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra vagy félárnyékba"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "3-4 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "1-1.5 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "6a"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Örökzöld"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Tarka/Mintás/Többszínű"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Nincs határozott talaj-ph igénye"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Sövény"
+      }
+    ],
+    "description": [
+      "Napos és félárnyékos helyre is ültethető. Vízigényes növény.",
+      "Várható kifejlett magassága 3-4 m. Szélessége 1-1.5 m.",
+      "Lombtartása örökzöld. Lombszíne tarka/Mintás/Többszínű."
+    ],
+    "light": "Napra vagy félárnyékba",
+    "water": "Vízigényes",
+    "size": "3-4 m",
+    "bloom": "",
+    "care": "Fényigény: Napra vagy félárnyékba. Vízigény: Vízigényes. Várható magasság: 3-4 m. Szélesség: 1-1.5 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 6a. Téli lombtartás: Örökzöld. Lombszín: Tarka/Mintás/Többszínű. Talajigény (pH): Nincs határozott talaj-ph igénye. Elsődleges felhasználás: Sövény.",
+    "health": "",
+    "clue": "Fényigény: Napra vagy félárnyékba. · Vízigény: Vízigényes. · Várható magasság: 3-4 m.",
+    "gap": [
+      "A növény télen is megtartja lombját: ___ növény.",
+      [
+        "örökzöld"
+      ],
+      "örökzöld"
+    ],
+    "source": "newgarden"
   }
 ];

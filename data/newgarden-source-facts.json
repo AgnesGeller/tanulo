@@ -4,7 +4,7 @@
     "stage": "profiles",
     "pagesRead": 20,
     "pagesTotal": 20,
-    "plantsRead": 3,
+    "plantsRead": 4,
     "plantsTotal": 1526,
     "missing": [],
     "complete": false
@@ -159,6 +159,56 @@
       "sourceUrl": "https://webshop.newgarden.hu/pleioblastus-pumilus-nb0000000000030",
       "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/pleioblastus-pumilus.jpg",
       "image": "assets/newgarden/ng-bb151b7b30a5aad2.jpg"
+    },
+    {
+      "id": "ng-f3d3eeb50e217c43",
+      "name": "Japán nyílbambusz",
+      "latin": "Pseudosasa japonica 'Variegata'",
+      "facts": [
+        {
+          "label": "Fényigény",
+          "value": "Napra vagy félárnyékba"
+        },
+        {
+          "label": "Vízigény",
+          "value": "Vízigényes"
+        },
+        {
+          "label": "Várható magasság",
+          "value": "3-4 m"
+        },
+        {
+          "label": "Szélesség",
+          "value": "1-1.5 m"
+        },
+        {
+          "label": "Télállóság",
+          "value": "Hazánkban teljesen télálló"
+        },
+        {
+          "label": "USDA télállósági zóna",
+          "value": "6a"
+        },
+        {
+          "label": "Téli lombtartás",
+          "value": "Örökzöld"
+        },
+        {
+          "label": "Lombszín",
+          "value": "Tarka/Mintás/Többszínű"
+        },
+        {
+          "label": "Talajigény (pH)",
+          "value": "Nincs határozott talaj-ph igénye"
+        },
+        {
+          "label": "Elsődleges felhasználás",
+          "value": "Sövény"
+        }
+      ],
+      "sourceUrl": "https://webshop.newgarden.hu/pseudosasa-japonica-variegata-nb0000000000046",
+      "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/pseudosasa-jap-variegata.jpg",
+      "image": "assets/newgarden/ng-f3d3eeb50e217c43.jpg"
     }
   ]
 }
