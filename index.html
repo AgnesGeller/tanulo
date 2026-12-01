@@ -26,8 +26,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
-  <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/app.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=1.0.1">
+  <script type="module" src="js/app.js?v=1.0.1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ugrás a tartalomhoz</a>
@@ -45,9 +45,9 @@
         <div class="hero-copy">
           <p class="eyebrow">A TUDÁSOD ÉRTÉK.</p>
           <h1 id="homeTitle">Egy kép.<br>Egy válasz.<br><em>Egy új siker.</em></h1>
-          <p class="hero-description">Ismerd fel a növényeket, legyél magabiztosabb a kertben, és gyűjtsd a jutalmakat!</p>
+          <p class="hero-description">Nézd meg a képet és a latin nevet, majd írd be a növény magyar nevét. Céges jutalmazásban a helyes válaszért a feladatnál látható összeg jár.</p>
           <div id="modeNotice" class="mode-notice">Szabad gyakorlás · A céges jutalmakhoz jelentkezz be.</div>
-          <button id="startButton" class="btn btn-start" type="button">Tanulás indítása <span aria-hidden="true">↗</span></button>
+          <button id="startButton" class="btn btn-start" type="button">Felismerési feladatok indítása <span aria-hidden="true">↗</span></button>
           <p class="start-caption">5 feladat egy körben · 3 újrapróbálkozás feladatonként</p>
           <button id="loginButton" class="text-button" data-open="loginDialog" type="button">Belépés a céges jutalmakhoz →</button>
           <div class="hero-stats"><div><b id="homePlantCount">10</b><span>felismerhető növény</span></div><div><b id="homeCorrect">0</b><span>helyes válaszod</span></div><div><b id="homeLevel">Felfedező</b><span>jelenlegi szinted</span></div></div>
@@ -55,11 +55,12 @@
         <div class="hero-visual"><img class="hero-photo" src="assets/plants/lavandula.jpg" width="700" height="800" alt="Lila virágú levendula a tananyagból"><div class="photo-label"><span>MA EGY NÖVÉNY.<br>HOLNAP MAGABIZTOSABB MUNKA.</span><img src="assets/diszkertek-logo.png" width="76" height="58" alt="Díszkertek"></div><div class="reward-tag"><span>ELSŐ HELYES VÁLASZ</span><strong id="heroReward">+100 <small>Ft</small></strong><span>Bejelentkezett, jutalmazott körben</span></div></div>
       </div>
       <div class="section-rule"><span>ÍGY LESZ A KÉPBŐL TUDÁS</span><span>01 — 03</span></div>
-      <div class="steps row g-4"><div class="col-md-4"><span class="step-number">01</span><h2>Nézd meg.</h2><p>Figyeld meg a virágot, a levelet, a növény formáját.</p></div><div class="col-md-4"><span class="step-number">02</span><h2>Írd be.</h2><p>Add meg a magyar nevét. Ha elrontod, még háromszor próbálkozhatsz.</p></div><div class="col-md-4"><span class="step-number">03</span><h2>Éld át a sikert.</h2><p>Azonnali visszajelzés, új tudás és egy lépéssel közelebb a következő szinthez.</p></div></div>
+      <div class="steps row g-4"><div class="col-md-4"><span class="step-number">01</span><h2>Nézd meg.</h2><p>Figyeld meg a virágot, a levelet, a növény formáját.</p></div><div class="col-md-4"><span class="step-number">02</span><h2>Írd be.</h2><p>Add meg a magyar nevét. Ha elrontod, még háromszor próbálkozhatsz.</p></div><div class="col-md-4"><span class="step-number">03</span><h2>Éld át a sikert.</h2><p>Helyes válasz? Hangjelzés és azonnal látható jutalom. A céges körben az összeg bekerül az elszámolásodba.</p></div></div>
       <div class="browse-callout"><div><p class="eyebrow">ELŐBB KÖRÜLNÉZNÉL?</p><h2>Ismerkedj meg a növényekkel.</h2></div><a class="btn btn-outline-forest" href="#cards">Tanulókártyák →</a></div>
     </section>
     <section id="cards" class="view" aria-labelledby="cardsTitle" hidden>
-      <div class="page-heading"><div><p class="eyebrow">A SAJÁT NÖVÉNYTÁRAD</p><h1 id="cardsTitle">Ismerd meg a növényeket.</h1><p>Nézd meg a képet, fordítsd meg a kártyát, és ismerd meg a fontos teendőket.</p></div><span id="cardCount" class="count-label">10 TANULÓKÁRTYA</span></div>
+      <div class="page-heading"><div><p class="eyebrow">A SAJÁT NÖVÉNYTÁRAD</p><h1 id="cardsTitle">Ismerd meg a növényeket.</h1><p>Itt megtanulhatod a növények nevét és gondozását. Jutalomért indítsd el a feladatokat, és írd be a képen látható növény magyar nevét.</p></div><span id="cardCount" class="count-label">10 TANULÓKÁRTYA</span></div>
+      <div class="cards-task-start"><button id="cardsStartButton" class="btn btn-start" type="button">Felismerési feladatok indítása →</button><p class="small-note">5 feladat · 3 újrapróbálkozás · Céges jutalomhoz lépj be.</p></div>
       <label class="search-label" for="plantSearch">Növény keresése</label><input id="plantSearch" class="form-control plant-search" type="search" placeholder="Magyar vagy latin név" autocomplete="off">
       <div id="plantGrid" class="plant-grid"></div><p id="noPlants" class="empty-state" hidden>Nincs ilyen találat. Próbáld a név egy rövidebb részletét.</p>
     </section>

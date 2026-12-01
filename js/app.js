@@ -1,6 +1,6 @@
 import { PLANTS } from './plants.js';
 import { REWARDS, MAX_ATTEMPTS, isCorrect, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.0.1';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plantFor=id=>PLANTS.find(p=>p.id===id);
@@ -21,7 +21,7 @@ function persist() {
 }
 function toast(message) { clearTimeout(toastTimer); $('toast').textContent=message; $('toast').hidden=false; toastTimer=setTimeout(()=>$('toast').hidden=true,6500); }
 function showFeedback(message,wrong=false) { $('feedback').innerHTML=message; $('feedback').classList.toggle('wrong',wrong); $('feedback').hidden=false; }
-function setBusy(value) { busy=value; for(const id of ['startButton','anotherRound','submitAnswer','nextButton','loginSubmit','adminSubmit','retryNetworkButton','sessionAction']) $(id).disabled=value; $('loginSubmit').disabled=value||loginAvailability===false||loginAvailability==='checking'; }
+function setBusy(value) { busy=value; for(const id of ['startButton','anotherRound','submitAnswer','nextButton','loginSubmit','adminSubmit','retryNetworkButton','sessionAction','cardsStartButton']) $(id).disabled=value; $('loginSubmit').disabled=value||loginAvailability===false||loginAvailability==='checking'; }
 function showView(view) {
   if(view==='office'&&official?.profile?.role!=='office') { location.hash='#home'; return; }
   if(view==='play'&&!round?.current) { location.hash='#home'; return; }
@@ -41,10 +41,10 @@ function renderHome() {
   $('sessionAction').textContent=hasSession()?'Kilépés':'Belépés';
   $('sessionLabel').textContent=official?`${official.profile.name} · Saját Tanuló-fiók`:hasSession()?'Belépés ellenőrzése…':'Szabad gyakorlás';
   $('loginButton').hidden=Boolean(official); $('logoutButton').hidden=!hasSession(); $('officeNav').hidden=official?.profile.role!=='office';
-  $('startButton').firstChild.textContent=round?.current?'Kör folytatása ':'Tanulás indítása ';
+  $('startButton').firstChild.textContent=round?.current?'Kör folytatása ':'Felismerési feladatok indítása ';
   $('soundButton').setAttribute('aria-pressed',String(practice.sound)); $('soundButton').querySelector('span').textContent=practice.sound?'Hang be':'Hang ki';
 }
-function careHTML(p) { return `<dl class="plant-facts"><div><dt>Fényigény</dt><dd>${esc(p.light)}</dd></div><div><dt>Vízigény</dt><dd>${esc(p.water)}</dd></div><div><dt>Várható méret</dt><dd>${esc(p.size)}</dd></div><div><dt>Virágzás</dt><dd>${esc(p.bloom)}</dd></div></dl><h3>Kertfenntartási teendő</h3><p>${esc(p.care)}</p><h3>Mire figyelj?</h3><p>${esc(p.health)}</p><p class="knowledge-quote">${esc(p.clue)}</p>${p.source?`<a class="text-button" href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">Szakmai forrás (RHS) ↗</a>`:''}`; }
+function careHTML(p) { return `<dl class="plant-facts"><div><dt>Fényigény</dt><dd>${esc(p.light)}</dd></div><div><dt>Vízigény</dt><dd>${esc(p.water)}</dd></div><div><dt>Várható méret</dt><dd>${esc(p.size)}</dd></div><div><dt>Virágzás</dt><dd>${esc(p.bloom)}</dd></div></dl><h3>Kertfenntartási teendő</h3><p>${esc(p.care)}</p><h3>Mire figyelj?</h3><p>${esc(p.health)}</p><p class="knowledge-quote">${esc(p.clue)}</p>`; }
 function renderCards() {
   const term=normalizeAnswer($('plantSearch').value);
   const filtered=PLANTS.filter(p=>normalizeAnswer(p.name+p.latin+p.aliases.join('')).includes(term));
@@ -52,9 +52,10 @@ function renderCards() {
 }
 function openPlant(id) {
   const p=plantFor(id); if(!p)return;
-  $('cardDialogContent').innerHTML=`<div class="plant-detail-layout"><img class="plant-detail-image" src="${p.image}" alt="${esc(p.name)}"><div class="plant-detail-copy"><span class="tile-category">${esc(p.category)} / ${esc(p.task)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p><button id="flipCard" class="btn btn-outline-forest w-100" type="button" aria-expanded="false" aria-controls="plantBack">Kártya megfordítása ↻</button><div id="plantBack" hidden>${careHTML(p)}</div></div></div>`;
+  $('cardDialogContent').innerHTML=`<div id="plantFront"><img class="plant-detail-image" src="${p.image}" alt="${esc(p.name)}"><div class="plant-detail-copy"><span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p></div></div><div id="plantBack" class="plant-detail-copy" hidden><p class="eyebrow">A KÁRTYA HÁTOLDALA</p><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p>${careHTML(p)}</div><div class="plant-card-actions"><button id="flipCard" class="btn btn-outline-forest w-100" type="button" aria-pressed="false" aria-controls="plantFront plantBack">Megfordítás: gondozási tudnivalók ↻</button><p class="small-note">Ez a tanulókártya. Jutalom a feladatokban beírt helyes válaszért jár.</p><button id="cardStartButton" class="btn btn-start" type="button">Felismerési feladatok indítása →</button></div>`;
   $('cardDialog').showModal();
-  $('flipCard').addEventListener('click',()=>{ const back=$('plantBack');back.hidden=!back.hidden; $('flipCard').setAttribute('aria-expanded',String(!back.hidden)); $('flipCard').textContent=back.hidden?'Kártya megfordítása ↻':'Leírás elrejtése ↻'; });
+  $('flipCard').addEventListener('click',()=>{ const back=$('plantBack'),showBack=back.hidden;back.hidden=!showBack;$('plantFront').hidden=showBack;$('flipCard').setAttribute('aria-pressed',String(showBack));$('flipCard').textContent=showBack?'Vissza a növény képéhez ↻':'Megfordítás: gondozási tudnivalók ↻';$('cardDialog').scrollTop=0; });
+  $('cardStartButton').addEventListener('click',()=>{$('cardDialog').close();startRound();});
 }
 async function unlockAudio() {
   if(!practice.sound)return;
@@ -243,7 +244,7 @@ function setupEvents(){
   window.addEventListener('hashchange',()=>{const view=location.hash.slice(1);showView(['home','cards','play','results','progress','office'].includes(view)?view:'home');});
   document.addEventListener('click',event=>{const opener=event.target.closest('[data-open]');if(opener){$(opener.dataset.open).showModal();if(opener.dataset.open==='loginDialog')updateLoginAvailability();}const closer=event.target.closest('[data-close]');if(closer)closer.closest('dialog').close();const tile=event.target.closest('[data-plant]');if(tile)openPlant(tile.dataset.plant);const member=event.target.closest('[data-member]');if(member)openMember(member.dataset.member);});
   document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}));
-  $('startButton').addEventListener('click',startRound);$('anotherRound').addEventListener('click',()=>{round=null;startRound();});$('answerForm').addEventListener('submit',submitAnswer);$('retryNetworkButton').addEventListener('click',submitAnswer);$('nextButton').addEventListener('click',nextQuestion);$('pauseButton').addEventListener('click',()=>{persist();navigate('home');renderHome();});$('plantSearch').addEventListener('input',renderCards);$('soundButton').addEventListener('click',async()=>{practice.sound=!practice.sound;persist();renderHome();if(practice.sound){await unlockAudio();playSuccess();}toast(practice.sound?'Hangjelzés bekapcsolva.':'Hangjelzés kikapcsolva.');});
+  $('startButton').addEventListener('click',startRound);$('cardsStartButton').addEventListener('click',startRound);$('anotherRound').addEventListener('click',()=>{round=null;startRound();});$('answerForm').addEventListener('submit',submitAnswer);$('retryNetworkButton').addEventListener('click',submitAnswer);$('nextButton').addEventListener('click',nextQuestion);$('pauseButton').addEventListener('click',()=>{persist();navigate('home');renderHome();});$('plantSearch').addEventListener('input',renderCards);$('soundButton').addEventListener('click',async()=>{practice.sound=!practice.sound;persist();renderHome();if(practice.sound){await unlockAudio();playSuccess();}toast(practice.sound?'Hangjelzés bekapcsolva.':'Hangjelzés kikapcsolva.');});
   $('zoomButton').addEventListener('click',()=>{$('zoomImage').src=$('questionPhoto').src;$('zoomDialog').showModal();});
   $('loginName').addEventListener('change',updateLoginAvailability);
   $('loginDialog').addEventListener('close',()=>{$('loginPin').value='';});
