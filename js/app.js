@@ -1,8 +1,8 @@
 import { PLANTS } from './plants.js';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.3';
-import { mountMatching } from './matching.js?v=1.2.3';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.4';
+import { mountMatching } from './matching.js?v=1.2.4';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.3';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.4';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plantFor=id=>PLANTS.find(p=>p.id===id);
@@ -309,7 +309,9 @@ async function install(){
   const prompt=installPrompt;installPrompt=null;installingApp=true;updateInstallUI();
   try{
     if(webInstall){
-      await navigator.install();
+      const manifest=new URL('manifest.webmanifest',location.href).href;
+      const manifestId=new URL('./',manifest).href;
+      await navigator.install({manifest,manifestId});
       if($('toolsDialog').open)$('toolsDialog').close();
       toast('A Tanuló alkalmazás telepítése vagy megnyitása megtörtént.');
       return;

@@ -103,3 +103,8 @@ A Telepítés gomb elsőként a támogatott böngésző navigator.install() API-
 Ha egyik telepítési lehetőség sem érhető el, a felület ezt röviden jelzi, és nem állítja, hogy telepítés történt; PC-n nem jelenít meg belső böngészőcímeket vagy fejlesztői útmutatót.
 
 Források: [Chrome – közvetlen telepítési API](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app), [Chrome – átfedő alkalmazáshatókörök korlátai](https://web.dev/articles/building-multiple-pwas-on-the-same-domain).
+
+
+### Kifejezett Tanuló-azonosító, 1.2.4
+
+A közvetlen telepítési kérés a Tanuló saját manifest URL-jét és változatlan, /tanulo/ alkalmazásazonosítóját is átadja. Nem hagyatkozik kizárólag az aktuális oldalhoz a böngésző által társított alkalmazásra. A felhasználó gépén látható másik alkalmazást nem nyitja meg és nem módosítja. A támogatás megléte és a rendszer jóváhagyó ablaka továbbra is böngészőfüggő; nem állítunk sikeres telepítést pusztán a gomb megnyomásából.

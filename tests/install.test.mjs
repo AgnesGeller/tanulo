@@ -7,7 +7,7 @@ import vm from 'node:vm';
 function installation({prompt=null,userAgent='Chrome/150',standalone=false,webInstall=null}={}){
   const elements=new Map(),messages=[];
   const $=id=>{if(!elements.has(id))elements.set(id,{hidden:false,disabled:false,open:false,textContent:'',showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
-  const context=vm.createContext({navigator:{userAgent,platform:'Win32',maxTouchPoints:0,...(webInstall?{install:webInstall}:{})},matchMedia:()=>({matches:standalone}),$: $,toast:message=>messages.push(message),installPrompt:prompt,installingApp:false,installedThisVisit:false});
+  const context=vm.createContext({URL,location:{href:'https://agnesgeller.github.io/tanulo/#home'},navigator:{userAgent,platform:'Win32',maxTouchPoints:0,...(webInstall?{install:webInstall}:{})},matchMedia:()=>({matches:standalone}),$: $,toast:message=>messages.push(message),installPrompt:prompt,installingApp:false,installedThisVisit:false});
   const source=readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
   vm.runInContext(source.slice(source.indexOf('function installationDetails()'),source.indexOf('async function refreshApp()')),context);
   return {context,$,messages};
@@ -19,10 +19,12 @@ test('Nem elérhető telepítőnél rövid, őszinte állapot jelenik meg belső
   assert.doesNotMatch($('installLocation').textContent,/chrome:\/\/|edge:\/\//);
 });
 test('A közvetlen Web Install API várakozó esemény nélkül is rögtön elindul',async()=>{
-  let called=0;
-  const {context,$,messages}=installation({webInstall:async()=>{called++;}});
+  let called=0,target;
+  const {context,$,messages}=installation({webInstall:async options=>{called++;target=options;}});
   context.updateInstallUI();assert.equal($('installButton').hidden,false);
   await context.install();assert.equal(called,1);assert.equal($('toolsDialog').open,false);
+  assert.equal(target.manifest,'https://agnesgeller.github.io/tanulo/manifest.webmanifest');
+  assert.equal(target.manifestId,'https://agnesgeller.github.io/tanulo/');
   assert.match(messages.at(-1),/telepítése vagy megnyitása/);
 });
 test('Ha mindkét telepítő elérhető, a közvetlen API elsőbbséget kap',async()=>{
