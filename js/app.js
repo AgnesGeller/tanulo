@@ -1,8 +1,8 @@
 import { PLANTS } from './plants.js';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.4';
-import { mountMatching } from './matching.js?v=1.2.4';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.5';
+import { mountMatching } from './matching.js?v=1.2.5';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.4';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.5';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plantFor=id=>PLANTS.find(p=>p.id===id);
@@ -320,6 +320,7 @@ async function install(){
     if(choice.outcome==='accepted'){if($('toolsDialog').open)$('toolsDialog').close();toast('A telepítést jóváhagytad. A böngésző befejezi az alkalmazás telepítését.');}
     else {showInstallHelp();toast('A telepítést megszakítottad. A Tanulót továbbra is használhatod.');}
   }catch(error){
+    if(error.name!=='AbortError')console.error('Tanuló telepítés:',error.name,error.message);
     if(error.name==='AbortError')toast('A telepítést megszakítottad, vagy a böngésző nem engedélyezte.');
     else toast('A telepítőablak nem nyílt meg. Nem történt telepítés.');
   }
