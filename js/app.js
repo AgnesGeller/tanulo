@@ -1,9 +1,9 @@
-import { mountLearning } from './learning.js?v=1.4.1';
-import { PLANTS } from './plants.js?v=1.4.1';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.1';
-import { mountMatching } from './matching.js?v=1.4.1';
+import { mountLearning } from './learning.js?v=1.4.2';
+import { PLANTS } from './plants.js?v=1.4.2';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.2';
+import { mountMatching } from './matching.js?v=1.4.2';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.1';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.2';
 let learning;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,7 +14,7 @@ const roundSlot=(mode,userId,kind)=>[mode,mode==='paid'?userId:'local',kind].joi
 function validRound(r){return r&&['practice','paid'].includes(r.mode)&&Array.isArray(r.results)&&r.results.length<=5&&Array.isArray(r.queue)&&r.queue.every(id=>plantFor(id))&&(!r.current||plantFor(r.current.card_id));}
 function discardPaidRounds(){for(const key of Object.keys(savedRounds))if(savedRounds[key].mode==='paid')delete savedRounds[key];}
 let practice={correct:0,rewards:0,progress:{},history:[],sound:true};
-let installedThisVisit=false,installingApp=false;
+let installedThisVisit=false,installingApp=false,refreshingApp=false;
 let round=null, official=null, officeData=null, busy=false, audio=null, audioReady=false, installPrompt=null, swRegistration=null, activeView='home', toastTimer, reloadOnControllerChange=false, loginAvailability=null, loginAvailabilityRequest=0;
 function readSaved() {
   try {
@@ -33,8 +33,8 @@ function readSaved() {
 }
 function refreshPracticeTasks(){
   for(const r of new Set([...Object.values(savedRounds),round].filter(Boolean))){
-    if(r.mode!=='practice'||!r.current||r.current.closed||r.contentVersion==='1.4.1')continue;
-    r.current.task=taskFor(r.current.card_id,r.kind||selectedKind);delete r.current.draft;delete r.current.matches;delete r.current.optionOrder;r.contentVersion='1.4.1';
+    if(r.mode!=='practice'||!r.current||r.current.closed||r.contentVersion==='1.4.2')continue;
+    r.current.task=taskFor(r.current.card_id,r.kind||selectedKind);delete r.current.draft;delete r.current.matches;delete r.current.optionOrder;r.contentVersion='1.4.2';
   }
 }
 function persist() {
@@ -337,9 +337,10 @@ async function install(){
   finally{installingApp=false;updateInstallUI();}
 }
 async function refreshApp(){
+  if(refreshingApp)return;
   if(busy){toast('A folyamatban lévő művelet után tudsz frissíteni.');return;}
   if(!navigator.onLine){toast('A frissítéshez internetkapcsolat szükséges.');return;}
-  persist();$('refreshButton').disabled=true;
+  persist();refreshingApp=true;let leaving=false;const button=$('refreshButton');button.disabled=true;button.classList.add('is-refreshing');button.setAttribute('aria-busy','true');$('refreshLabel').textContent='Frissítés…';
   try{if(swRegistration){
       await swRegistration.update();
       const installing=swRegistration.installing;
@@ -350,8 +351,8 @@ async function refreshApp(){
           if(installing.state==='redundant'){clearTimeout(timeout);reject(new Error('A frissítés nem sikerült.'));}
         });
       });
-      if(swRegistration.waiting){reloadOnControllerChange=true;swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}
-    }await syncState();location.reload();}catch{toast('A frissítés most nem sikerült. A mentett eredményeid megmaradtak.');}finally{$('refreshButton').disabled=false;}
+      if(swRegistration.waiting){leaving=true;reloadOnControllerChange=true;swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}
+    }await syncState();leaving=true;location.reload();}catch{leaving=false;toast('A frissítés most nem sikerült. A mentett eredményeid megmaradtak.');}finally{if(!leaving){refreshingApp=false;button.disabled=false;button.classList.remove('is-refreshing');button.setAttribute('aria-busy','false');$('refreshLabel').textContent='Frissítés';}}
 }
 function updateConnection(){if(!navigator.onLine){$('connection').hidden=false;$('connection').textContent='Nincs internetkapcsolat. A kártyákat és a szabad gyakorlást továbbra is használhatod.';}else{$('connection').hidden=true;}}
 function setupEvents(){
