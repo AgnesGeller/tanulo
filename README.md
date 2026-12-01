@@ -108,3 +108,9 @@ Források: [Chrome – közvetlen telepítési API](https://developer.chrome.com
 ### Kifejezett Tanuló-azonosító, 1.2.4
 
 A közvetlen telepítési kérés a Tanuló saját manifest URL-jét és változatlan, /tanulo/ alkalmazásazonosítóját is átadja. Nem hagyatkozik kizárólag az aktuális oldalhoz a böngésző által társított alkalmazásra. A felhasználó gépén látható másik alkalmazást nem nyitja meg és nem módosítja. A támogatás megléte és a rendszer jóváhagyó ablaka továbbra is böngészőfüggő; nem állítunk sikeres telepítést pusztán a gomb megnyomásából.
+
+### Alkalmazásazonosság javítása, 1.2.6
+
+A korábbi manifest id értéke hibásan ./ volt. A W3C feldolgozási szabálya az id értékét a start_url eredetéhez, nem a manifest mappájához viszonyítja; ezért ebből https://agnesgeller.github.io/ lett. A javított id /tanulo/, vagyis a Tanuló külön azonosítója https://agnesgeller.github.io/tanulo/. A közvetlen telepítési kérés ugyanezt adja át. A scope és start_url továbbra is kizárólag a Tanuló mappája. Más, már telepített alkalmazás manifestjét, azonosítóját vagy telepítését nem módosítjuk. A regressziós teszt a szabvány szerinti origin alapú feloldást is ellenőrzi.
+
+Szabvány: https://www.w3.org/TR/appmanifest/#id-member

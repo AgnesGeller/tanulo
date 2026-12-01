@@ -1,8 +1,8 @@
 import { PLANTS } from './plants.js';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.5';
-import { mountMatching } from './matching.js?v=1.2.5';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.2.6';
+import { mountMatching } from './matching.js?v=1.2.6';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.5';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.2.6';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plantFor=id=>PLANTS.find(p=>p.id===id);
@@ -310,7 +310,7 @@ async function install(){
   try{
     if(webInstall){
       const manifest=new URL('manifest.webmanifest',location.href).href;
-      const manifestId=new URL('./',manifest).href;
+      const manifestId=new URL('/tanulo/',manifest).href;
       await navigator.install({manifest,manifestId});
       if($('toolsDialog').open)$('toolsDialog').close();
       toast('A Tanuló alkalmazás telepítése vagy megnyitása megtörtént.');
