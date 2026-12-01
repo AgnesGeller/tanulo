@@ -35,3 +35,11 @@ A `robots.txt` minden adatgyűjtőnek 120 másodperces kérésközi várakozást
 3. Fajtánként pontos, magyar tanulószöveg és értelmes, egyértelmű kérdések szerkesztése.
 4. A teljes anyag beépítése az appon belüli keresésbe, tanulásba, három feladattípusba és a Tanuló saját jutalmazott kérdésbankjába.
 5. Mobilos, offline és jutalmazási ellenőrzés, majd ellenőrzött commit és push. A hosting beállításait továbbra is a tulajdonos kezeli.
+
+## Appbeli beépítés – 1.4.0
+
+Az első ellenőrzött adatlap, a Phyllostachys aurea (Arany bambusz), már helyi képpel, saját megfogalmazású forráshű leírással, tíz jellemzőadattal, tanulással és mindhárom feladattípussal szerepel. Ez **egy beépített új növény**, nem a teljes katalógus. Az eredeti tíz növénnyel együtt jelenleg 11 növény szerepel az appban. A gyűjtés ennél több adatlapcímet azonosított, ezek még nem kész tananyagok.
+
+A feldolgozás lépései: `python -X utf8 scripts/publish_newgarden.py`, majd `node scripts/sync_newgarden.mjs`. Az előbbi csak meglévő helyi képpel és jellemzőadatokkal rendelkező forrásrekordot enged át. A második összehangolja a szerver kérdésbankját és a friss telepítés SQL-forrását. Az SQL kizárólag tanulo_private.cards és meg nem kezdett saját kihívások tartalmát érinti.
+
+A frontend nem kér adatot vagy képet a New Garden oldaláról. A forráslinkek belső nyilvántartásban maradnak; nincs a dolgozót átirányító gomb. A kész adatmodul az offline csomagba kerül. Az új képek megnyitáskor töltődnek le, és legfeljebb a legutóbbi 80 kép marad az offline gyorsítótárban; a teljes kínálat nem töltődik le egyszerre a telefonra. A növénytár egyszerre legfeljebb 60 találatot rajzol ki; a továbbiak külön gombbal jelennek meg.

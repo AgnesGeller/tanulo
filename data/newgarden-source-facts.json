@@ -1,0 +1,64 @@
+{
+  "collectedAt": "2026-12-01",
+  "status": {
+    "stage": "review",
+    "pagesRead": 0,
+    "pagesTotal": null,
+    "plantsRead": 1,
+    "plantsTotal": 1,
+    "missing": [],
+    "complete": false
+  },
+  "plants": [
+    {
+      "id": "ng-dbb109dabf4a5333",
+      "name": "Arany bambusz",
+      "latin": "Phyllostachys aurea",
+      "facts": [
+        {
+          "label": "Fényigény",
+          "value": "Napra vagy félárnyékba"
+        },
+        {
+          "label": "Vízigény",
+          "value": "Vízigényes"
+        },
+        {
+          "label": "Várható magasság",
+          "value": "4-6 m"
+        },
+        {
+          "label": "Szélesség",
+          "value": "2-3 m"
+        },
+        {
+          "label": "Télállóság",
+          "value": "Hazánkban teljesen télálló"
+        },
+        {
+          "label": "USDA télállósági zóna",
+          "value": "5"
+        },
+        {
+          "label": "Téli lombtartás",
+          "value": "Örökzöld"
+        },
+        {
+          "label": "Lombszín",
+          "value": "Zöld"
+        },
+        {
+          "label": "Talajigény (pH)",
+          "value": "Nincs határozott talaj-pH igénye"
+        },
+        {
+          "label": "Elsődleges felhasználás",
+          "value": "Sövény"
+        }
+      ],
+      "sourceUrl": "https://webshop.newgarden.hu/phyllostachys-aurea-nb0000000000016",
+      "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/phyllostachys-aurea.jpg",
+      "image": "assets/newgarden/ng-dbb109dabf4a5333.jpg"
+    }
+  ]
+}

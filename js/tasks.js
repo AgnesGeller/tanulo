@@ -1,4 +1,4 @@
-import { PLANTS } from './plants.js?v=1.3.1';
+import { PLANTS } from './plants.js?v=1.4.0';
 import { isCorrect, normalizeAnswer } from './domain.js';
 
 // Saját magyar feladatok. A források a docs/tananyag-forrasok.md fájlban vannak.
@@ -31,14 +31,15 @@ export function taskFor(cardId, kind='recognition') {
   const index=PLANTS.findIndex(p=>p.id===cardId),plant=PLANTS[index];
   if(!plant)throw new Error('Ismeretlen növény.');
   if(kind==='gap') {
-    const [prompt,answers,solution]=GAPS[cardId];
+    const [prompt,answers,solution]=plant.gap||GAPS[cardId];
     return {kind,prompt,answers,solution};
   }
   if(kind==='matching') {
-    const plants=[plant,PLANTS[(index+3)%PLANTS.length],PLANTS[(index+6)%PLANTS.length]];
-    const pairs=plants.map((p,i)=>({id:['a','b','c'][i],label:p.name}));
-    const options=plants.map((p,i)=>({id:['z','x','y'][i],label:CARE[p.id]}));
-    return {kind,prompt:'Párosítsd a növényt a jellemzőivel!',pairs,options,answers:['azbxcy'],solution:plants.map(p=>`${p.name}: ${CARE[p.id]}`).join('\n')};
+    const plants=[plant];
+    for(const candidate of [...PLANTS.slice(index+3),...PLANTS.slice(0,index+3)]){if(plants.length===3)break;if(!plants.some(p=>p.id===candidate.id||(CARE[p.id]||p.clue)===(CARE[candidate.id]||candidate.clue)))plants.push(candidate);}
+    const pairs=plants.map((p,i)=>({id:['a','b','c'][i],label:PLANTS.some(other=>other.id!==p.id&&other.name===p.name)?`${p.name} (${p.latin})`:p.name}));
+    const options=plants.map((p,i)=>({id:['z','x','y'][i],label:(CARE[p.id]||p.clue)}));
+    return {kind,prompt:'Párosítsd a növényt a jellemzőivel!',pairs,options,answers:['azbxcy'],solution:plants.map(p=>`${p.name}: ${(CARE[p.id]||p.clue)}`).join('\n')};
   }
   return {kind:'recognition',prompt:'Mi a növény magyar neve?',answers:[...plant.aliases],solution:plant.name};
 }

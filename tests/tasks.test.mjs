@@ -10,7 +10,7 @@ test('Mind a tíz növényhez három használható feladattípus tartozik',()=>{
     for(const answer of task.answers)assert.ok(checkTask(task,answer));
     assert.equal(checkTask(task,'biztosan helytelen válasz'),false);
     if(kind==='gap')assert.equal(task.prompt.split('___').length,2);
-    if(kind==='matching'){assert.equal(new Set(task.options.map(o=>o.label)).size,3);assert.ok(task.pairs.some(pair=>pair.label===p.name));}
+    if(kind==='matching'){assert.equal(new Set(task.options.map(o=>o.label)).size,3);assert.ok(task.pairs.some(pair=>pair.label===p.name||pair.label===`${p.name} (${p.latin})`));}
   }
 });
 test('Hiányos vagy ugyanoda mutató párosítás nem küldhető be',()=>{
@@ -41,7 +41,7 @@ test('A kifogásolt kérdések növényi tulajdonságot és szaporítást kérne
   for(const p of PLANTS){
     const tasks=TASK_KINDS.map(kind=>taskFor(p.id,kind));
     assert.ok(!JSON.stringify(tasks).includes('kesztyű'));
-    for(const file of ['setup.sql','mixed-tasks.sql','plant-focused-tasks.sql']){
+    for(const file of ['setup.sql','mixed-tasks.sql','newgarden-cards.sql']){
       const sql=readFileSync(new URL('../supabase/'+file,import.meta.url),'utf8');
       assert.ok(sql.includes(JSON.stringify(tasks)),file+' / '+p.id);
     }

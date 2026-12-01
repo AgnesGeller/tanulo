@@ -1,5 +1,6 @@
-import { PLANTS } from './plants.js?v=1.3.1';
-import { taskFor } from './tasks.js?v=1.3.1';
+import { isCorrect } from './domain.js';
+import { PLANTS } from './plants.js?v=1.4.0';
+import { taskFor } from './tasks.js?v=1.4.0';
 
 const read=(title,...lines)=>({type:'read',title,lines});
 const question=(prompt,answers,explanation,options)=>({type:options?'choice':'text',prompt,answers,explanation,options});
@@ -31,8 +32,9 @@ export const LESSONS=[
   basics('safety','Biztonságos kerti munka',['Munkakezdés előtt ellenőrizd a gépet, a védőburkolatokat, a munkaterületet és az előírt védőfelszerelést. Csak olyan gépet használj, amelynek kezelésére felkészítettek.'],['Tisztítás vagy elakadás megszüntetése előtt állítsd le és a használati útmutató szerint válaszd le az energiaforrásról a gépet. Várd meg a mozgó részek teljes megállását.','A megfelelő szem-, hallás-, kéz- és lábvédelem a feladattól függ. A közelben álló embereket is védeni kell.'],'Mikor tisztítod a gép mozgó részei környékét?','Leállítás és biztonságos leválasztás után',['Alapjáraton működő gépnél','Csak a forgás lassulását megvárva'],'Minek kell teljesen megállnia tisztítás előtt? A ___ részeknek.',['mozgó','forgó'],'A kikapcsolás önmagában nem minden gépnél elég: kövesd a biztonságos leválasztás használati útmutatóban leírt módját.'),
   ...PLANTS.map((p,i)=>{const gap=taskFor(p.id,'gap');return {id:`plant-${p.id}`,group:'plants',title:p.name,steps:[
     {...read(p.name,p.latin,p.clue),image:p.image},
-    {...question('Melyik növény ez?',p.aliases,`${p.name}. ${p.clue}`,[p.name,PLANTS[(i+3)%PLANTS.length].name,PLANTS[(i+6)%PLANTS.length].name]),image:p.image},
-    read('Így gondozd',`Fény: ${p.light}. Víz: ${p.water}. Méret: ${p.size}. Virágzás: ${p.bloom}.`,p.care,p.health),
+    {...question('Melyik növény ez?',p.aliases,`${p.name}. ${p.clue}`,[p.name,...[...new Set(PLANTS.map(other=>other.name))].filter(name=>!isCorrect(name,p.aliases)).slice(0,2)]),image:p.image},
+    read('A növény jellemzői',...(p.facts?p.description.slice(0,5):[`Fény: ${p.light}. Víz: ${p.water}. Méret: ${p.size}. Virágzás: ${p.bloom}.`,p.care,p.health])),
+    ...(p.facts?[read('A növény igényei',...p.facts.map(f=>`${f.label}: ${f.value}`))]:[]),
     question(gap.prompt,gap.answers,`${gap.solution}. ${p.care}`),
     {...question('Írd be a növény magyar nevét!',p.aliases,p.clue),image:p.image}
   ]};})

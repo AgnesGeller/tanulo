@@ -112,7 +112,7 @@ class Fetcher:
         self.delay=max(120,self.rules.crawl_delay('*') or 120)
 
 
-def collect(index_only=False):
+def collect(index_only=False, cached_profiles=False):
     fetcher=Fetcher()
     fetcher.robots()
     status_path=CACHE/'status.json'
@@ -120,8 +120,14 @@ def collect(index_only=False):
             'plantsTotal':None,'missing':[],'complete':False}
     plants={}
     other_rows={}
+    if cached_profiles:
+        rows=json.loads((CACHE/'index.json').read_text(encoding='utf-8'))
+        for row in rows:
+            key=hashlib.sha256(row['url'].encode()).hexdigest()+'.raw'
+            if (CACHE/key).exists():plants[row['url']]=row
+        status.update(stage='profiles',plantsTotal=len(plants))
     page=1
-    while True:
+    while not cached_profiles:
         params={'itemsperpage_var':80,'list_type_var':'list'}
         if page>1:params['page_var']=page
         url=ORIGIN+'/novenyek?'+urllib.parse.urlencode(params)
@@ -161,9 +167,11 @@ def collect(index_only=False):
         profiles.append(plant)
         status['plantsRead']=len(profiles)
         atomic_json(CACHE/'profiles.json',profiles)
+        atomic_json(REPO/'data'/'newgarden-source-facts.json',{
+            'collectedAt':time.strftime('%Y-%m-%d'),'status':status,'plants':profiles})
         atomic_json(status_path,status)
         print(json.dumps({k:v for k,v in status.items() if k!='missing'},ensure_ascii=False),flush=True)
-    status.update(stage='review',complete=not status['missing'])
+    status.update(stage='review',complete=not cached_profiles and not status['missing'])
     # Még nem publikált tananyag: a forrásleírásokból szerkesztett saját
     # tanulószöveget és a feladatokat ellenőrzés után kell hozzáadni.
     atomic_json(REPO/'data'/'newgarden-source-facts.json',{
@@ -172,10 +180,20 @@ def collect(index_only=False):
 
 
 if __name__=='__main__':
+    CACHE.mkdir(parents=True,exist_ok=True)
+    collector_lock=(CACHE/'collector.lock').open('a+b')
+    if os.name=='nt':
+        import msvcrt
+        collector_lock.write(b'0')
+        collector_lock.flush()
+        collector_lock.seek(0)
+        try:msvcrt.locking(collector_lock.fileno(),msvcrt.LK_NBLCK,1)
+        except OSError:raise SystemExit('Már fut egy Tanuló New Garden-adatgyűjtő.')
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--index-only',action='store_true')
+    parser.add_argument('--cached-profiles',action='store_true')
     args=parser.parse_args()
-    try:collect(args.index_only)
+    try:collect(args.index_only,args.cached_profiles)
     except Exception as error:
         atomic_json(CACHE/'error.json',{'error':str(error),'time':time.time()})
         raise
