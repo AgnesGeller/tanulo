@@ -1,4 +1,4 @@
-import { LESSONS } from './lessons.js?v=1.4.15';
+import { LESSONS } from './lessons.js?v=1.4.16';
 import { isCorrect, shuffle, normalizeAnswer } from './domain.js';
 const intervals=[1,3,7,14,30];
 const lessonsById=new Map(LESSONS.map(lesson=>[lesson.id,lesson]));
@@ -48,10 +48,10 @@ export function nextRoundLesson(plan){
   return [...plan.plants,...plan.basics].find(id=>!plan.done.includes(id));
 }
 export function mountLearning(root,{onSuccess=()=>{},onTasks=()=>{},onError=()=>{}}={}){
-  const taskKey=()=>userKey&&`${userKey}:${data.plan.number}`;
+  const taskKey=(guided=true)=>userKey&&`${userKey}:${guided?data.plan.number:'free'}`;
   const plantIds=()=>data.plan.plants.map(id=>id.slice('plant-'.length));
-  const canPlay=()=>Boolean(data.plan&&!data.plan.tasksFinished&&!nextRoundLesson(data.plan));
-  function finishTasks(){if(canPlay()){data.plan.tasksFinished=true;save();}}
+  const readyForReview=()=>Boolean(data.plan&&!data.plan.tasksFinished&&!nextRoundLesson(data.plan));
+  function finishTasks(){if(readyForReview()){data.plan.tasksFinished=true;save();}}
   function nextRound(){
     if(!data.plan.tasksFinished)return;
     data.plan=newLearningRound(data.records,data.plan.number+1);
@@ -69,14 +69,14 @@ export function mountLearning(root,{onSuccess=()=>{},onTasks=()=>{},onError=()=>
       if(data.current?.id===next&&data.current.queue.length)render();
       else start(next);
     }else if(data.plan.tasksFinished){nextRound();startNext();}
-    else if(canPlay())onTasks();
+    else if(readyForReview())onTasks();
   }
   function planPanel(){
     const plan=data.plan,next=lessonFor(nextRoundLesson(plan));
     const plants=plan.plants.filter(id=>plan.done.includes(id)).length;
     const basics=plan.basics.filter(id=>plan.done.includes(id)).length;
     const action=next?(plan.done.length||data.current?.queue.length?'Tanulás folytatása':'Tanulás indítása'):plan.tasksFinished?'Következő tanulási kör':'Feladatok indítása';
-    return `<section class="learn-recommend" aria-label="Tanulási kör"><span>${plan.number}. kör · ${plants} / ${plan.plants.length} növény · ${basics} / ${plan.basics.length} kerti alap</span><h2>${next?escape(next.title):plan.tasksFinished?'Kész a kör':'Megnyíltak a feladatok'}</h2><button class="btn btn-start" data-plan-next>${action} →</button></section>`;
+    return `<section class="learn-recommend" aria-label="Tanulási kör"><span>${plan.number}. kör · ${plants} / ${plan.plants.length} növény · ${basics} / ${plan.basics.length} kerti alap</span><h2>${next?escape(next.title):plan.tasksFinished?'Kész a kör':'Végeztél a kör leckéivel'}</h2><button class="btn btn-start" data-plan-next>${action} →</button></section>`;
   }
   let userKey=null,group='basics',lessonSearch='',lessonLimit=60,data={records:{},current:null};
   function save(){try{localStorage.setItem(userKey,JSON.stringify(data));}catch{onError('A tanulási haladás most nem menthető ezen a készüléken.');}}
@@ -88,10 +88,10 @@ export function mountLearning(root,{onSuccess=()=>{},onTasks=()=>{},onError=()=>
   function render(){
     const state=data.current,lesson=lessonFor(state?.id);
     if(!lesson){const next=recommendedLesson(data.records,group),groupItems=LESSONS.filter(l=>l.group===group),completed=groupItems.filter(l=>data.records[l.id]).length;
-      root.innerHTML=`<p class="eyebrow">KIS LÉPÉSEK, HASZNÁLHATÓ TUDÁS</p><h1>Előbb megtanulom.</h1><p>Végezz el 10 növényleckét és 2 kerti alapleckét a feladatok megnyitásához.</p>${planPanel()}<div class="learn-tabs" role="group" aria-label="Tananyag"><button class="btn btn-outline-forest" data-group="basics" aria-pressed="${group==='basics'}">Kerti alapok</button><button class="btn btn-outline-forest" data-group="plants" aria-pressed="${group==='plants'}">Növényismeret</button></div>${group==='plants'?`<label class="form-label" for="lessonSearch">Tanulható növény keresése</label><input id="lessonSearch" class="form-control mb-3" type="search" maxlength="120" value="${escape(lessonSearch)}" placeholder="Magyar vagy latin név">`:''}<div class="learn-recommend">${data.suspended?'<button class="btn btn-outline-forest mb-3" data-resume>Félbehagyott lecke folytatása →</button>':''}<span>${groupItems.length} ${group==='plants'?'tanulható növény':'kerti alaplecke'} · ${completed} / ${groupItems.length} befejezve</span><h2>${escape(next.title)}</h2><button class="btn btn-start" data-start="${next.id}">${data.records[next.id]?'Átismétlem':'Kezdjük el'} →</button></div><p class="small-note">Itt korlátlanul próbálkozhatsz. Céges jutalom a külön feladatokért jár. A tanulási haladás ezen a készüléken, belépve a saját nevedhez mentődik.</p><div class="learn-list">${lessonRows()}</div><button class="btn btn-outline-forest mt-3" data-more-lessons ${visibleLessons().length<=lessonLimit?'hidden':''}>További növények →</button>`;
+      root.innerHTML=`<p class="eyebrow">KIS LÉPÉSEK, HASZNÁLHATÓ TUDÁS</p><h1>Tanulás</h1><p>Válassz leckét, vagy indulj el a 10 növényből és 2 kerti alapleckéből álló körön.</p><a class="btn btn-outline-forest mb-3" href="#home">Feladatokhoz →</a>${planPanel()}<div class="learn-tabs" role="group" aria-label="Tananyag"><button class="btn btn-outline-forest" data-group="basics" aria-pressed="${group==='basics'}">Kerti alapok</button><button class="btn btn-outline-forest" data-group="plants" aria-pressed="${group==='plants'}">Növényismeret</button></div>${group==='plants'?`<label class="form-label" for="lessonSearch">Tanulható növény keresése</label><input id="lessonSearch" class="form-control mb-3" type="search" maxlength="120" value="${escape(lessonSearch)}" placeholder="Magyar vagy latin név">`:''}<div class="learn-recommend">${data.suspended?'<button class="btn btn-outline-forest mb-3" data-resume>Félbehagyott lecke folytatása →</button>':''}<span>${groupItems.length} ${group==='plants'?'tanulható növény':'kerti alaplecke'} · ${completed} / ${groupItems.length} befejezve</span><h2>${escape(next.title)}</h2><button class="btn btn-start" data-start="${next.id}">${data.records[next.id]?'Átismétlem':'Kezdjük el'} →</button></div><p class="small-note">Itt korlátlanul próbálkozhatsz. Céges jutalom a külön feladatokért jár. A tanulási haladás ezen a készüléken, belépve a saját nevedhez mentődik.</p><div class="learn-list">${lessonRows()}</div><button class="btn btn-outline-forest mt-3" data-more-lessons ${visibleLessons().length<=lessonLimit?'hidden':''}>További növények →</button>`;
       return;
     }
-    if(!state.queue.length){root.innerHTML=`<p class="eyebrow">SZÉP MUNKA!</p><h1>${escape(lesson.title)}</h1><p>Végigértél a leckén, és segítség nélkül is felidézted a válaszokat.</p><p>Következő ajánlott ismétlés: ${new Date(data.records[state.id].due).toLocaleDateString('hu-HU')} Később is visszatérhetsz a leckéhez.</p><button class="btn btn-start" data-plan-next>${canPlay()?'Feladatok indítása':data.plan.tasksFinished?'Következő tanulási kör':'Következő lecke'} →</button><button class="btn btn-outline-forest mt-3" data-catalog>Leckék áttekintése</button>`;return;}
+    if(!state.queue.length){root.innerHTML=`<p class="eyebrow">SZÉP MUNKA!</p><h1>${escape(lesson.title)}</h1><p>Végigértél a leckén, és segítség nélkül is felidézted a válaszokat.</p><p>Következő ajánlott ismétlés: ${new Date(data.records[state.id].due).toLocaleDateString('hu-HU')} Később is visszatérhetsz a leckéhez.</p><button class="btn btn-start" data-plan-next>${readyForReview()?'Feladatok indítása':data.plan.tasksFinished?'Következő tanulási kör':'Következő lecke'} →</button><button class="btn btn-outline-forest mt-3" data-catalog>Leckék áttekintése</button>`;return;}
     const step=lesson.steps[state.queue[0]],feedback=state.feedback;
     if(step.options&&!state.options){state.options=shuffle(step.options);save();}
     const options=step.options&&Array.isArray(state.options)&&state.options.length===step.options.length&&state.options.every(o=>step.options.includes(o))?state.options:step.options;
@@ -110,5 +110,5 @@ export function mountLearning(root,{onSuccess=()=>{},onTasks=()=>{},onError=()=>
     else if(b.hasAttribute('data-hint')){data.current.helped=true;save();render();}
     else if(b.hasAttribute('data-next')){const state=data.current;if(advanceLesson(state)&&!state.queue.length)markFinished(state);save();render();}
   });
-  return {setUser,render,start,taskKey,plantIds,canPlay,finishTasks,nextRound};
+  return {setUser,render,start,taskKey,plantIds,readyForReview,finishTasks,nextRound};
 }
