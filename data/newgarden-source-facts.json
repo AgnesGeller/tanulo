@@ -1,10 +1,10 @@
 {
-  "collectedAt": "2026-12-01",
+  "collectedAt": "2026-12-03",
   "status": {
     "stage": "profiles",
     "pagesRead": 20,
     "pagesTotal": 20,
-    "plantsRead": 4,
+    "plantsRead": 6,
     "plantsTotal": 1526,
     "missing": [],
     "complete": false
@@ -209,6 +209,106 @@
       "sourceUrl": "https://webshop.newgarden.hu/pseudosasa-japonica-variegata-nb0000000000046",
       "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/pseudosasa-jap-variegata.jpg",
       "image": "assets/newgarden/ng-f3d3eeb50e217c43.jpg"
+    },
+    {
+      "id": "ng-dbb109dabf4a5333",
+      "name": "Arany bambusz",
+      "latin": "Phyllostachys aurea",
+      "facts": [
+        {
+          "label": "Fényigény",
+          "value": "Napra vagy félárnyékba"
+        },
+        {
+          "label": "Vízigény",
+          "value": "Vízigényes"
+        },
+        {
+          "label": "Várható magasság",
+          "value": "4-6 m"
+        },
+        {
+          "label": "Szélesség",
+          "value": "2-3 m"
+        },
+        {
+          "label": "Télállóság",
+          "value": "Hazánkban teljesen télálló"
+        },
+        {
+          "label": "USDA télállósági zóna",
+          "value": "5"
+        },
+        {
+          "label": "Téli lombtartás",
+          "value": "Örökzöld"
+        },
+        {
+          "label": "Lombszín",
+          "value": "Zöld"
+        },
+        {
+          "label": "Talajigény (pH)",
+          "value": "Nincs határozott talaj-pH igénye"
+        },
+        {
+          "label": "Elsődleges felhasználás",
+          "value": "Sövény"
+        }
+      ],
+      "sourceUrl": "https://webshop.newgarden.hu/phyllostachys-aurea-nb0000000000016",
+      "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/phyllostachys-aurea.jpg",
+      "image": "assets/newgarden/ng-dbb109dabf4a5333.jpg"
+    },
+    {
+      "id": "ng-2ad5f881c09006b4",
+      "name": "Feketeszárú bambusz",
+      "latin": "Phyllostachys nigra",
+      "facts": [
+        {
+          "label": "Fényigény",
+          "value": "Napra vagy félárnyékba"
+        },
+        {
+          "label": "Vízigény",
+          "value": "Vízigényes"
+        },
+        {
+          "label": "Várható magasság",
+          "value": "6-8 m"
+        },
+        {
+          "label": "Szélesség",
+          "value": "2-3 m"
+        },
+        {
+          "label": "Télállóság",
+          "value": "Hazánkban teljesen télálló"
+        },
+        {
+          "label": "USDA télállósági zóna",
+          "value": "6"
+        },
+        {
+          "label": "Téli lombtartás",
+          "value": "Örökzöld"
+        },
+        {
+          "label": "Lombszín",
+          "value": "Zöld"
+        },
+        {
+          "label": "Talajigény (pH)",
+          "value": "Nincs határozott talaj-pH igénye"
+        },
+        {
+          "label": "Elsődleges felhasználás",
+          "value": "Sövény"
+        }
+      ],
+      "sourceUrl": "https://webshop.newgarden.hu/phyllostachys-nigra-nb0000000000021",
+      "imageUrl": "https://webshop.newgarden.hu/kepek/nagy/phyllostachys-nigra.jpg",
+      "image": "assets/newgarden/ng-2ad5f881c09006b4.jpg"
     }
   ]
 }

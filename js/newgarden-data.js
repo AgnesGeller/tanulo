@@ -362,5 +362,77 @@ export const NEW_GARDEN_PLANTS = [
       "örökzöld"
     ],
     "source": "newgarden"
+  },
+  {
+    "id": "ng-2ad5f881c09006b4",
+    "name": "Feketeszárú bambusz",
+    "latin": "Phyllostachys nigra",
+    "aliases": [
+      "Feketeszárú bambusz"
+    ],
+    "category": "Növényismeret",
+    "image": "assets/newgarden/ng-2ad5f881c09006b4.jpg",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra vagy félárnyékba"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "6-8 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "2-3 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "6"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Örökzöld"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Nincs határozott talaj-pH igénye"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Sövény"
+      }
+    ],
+    "description": [
+      "A feketeszárú bambusz fiatal szára olajzöld, majd megbarnul és nagyjából két év alatt feketére színeződik. Világoszöld levelei 5–10 cm hosszúak.",
+      "Sövényként vagy önálló dísznövényként is ültethető. A New Garden adatlapja 6–8 méteres kifejlett magasságot ad meg.",
+      "Napos vagy félárnyékos helyen érzi jól magát. Laza, tápanyagban gazdag, jó vízáteresztő talajt szeret. Nyáron külön figyelj a vízellátására."
+    ],
+    "light": "Napra vagy félárnyékba",
+    "water": "Vízigényes",
+    "size": "6-8 m",
+    "bloom": "",
+    "care": "Nyáron ellenőrizd a talaj nedvességét. Napos vagy félárnyékos helyet és laza, jó vízáteresztő talajt válassz.",
+    "health": "",
+    "clue": "A fiatalon olajzöld szárak nagyjából két év alatt feketére színeződnek.",
+    "gap": [
+      "A feketeszárú bambusz fiatal szára olajzöld; körülbelül két év alatt ___ színű lesz.",
+      [
+        "fekete"
+      ],
+      "fekete"
+    ],
+    "source": "newgarden"
   }
 ];
