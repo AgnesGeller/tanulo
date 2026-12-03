@@ -68,7 +68,8 @@ def release():
     for path,content in expected.items():
         if (ROOT/path).read_text(encoding='utf-8')!=content:raise RuntimeError('Közben szerkesztett fájl: '+path)
     files=list(expected)+[r['image'] for r in records]
-    run(['git','add','--',*files])
+    for offset in range(0,len(files),100):
+        run(['git','add','--',*files[offset:offset+100]])
     run(['git','diff','--cached','--check'])
     run(['git','commit','-m',f'Tanuló: New Garden-növénytár bővítése ({len(records)} feldolgozott adatlap)'])
     run(['git','push','origin','main'])

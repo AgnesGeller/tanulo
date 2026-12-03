@@ -94,15 +94,26 @@ class Fetcher:
         if cache.exists():
             raw=cache.read_bytes()
             return raw if binary else raw.decode('utf-8')
-        next_request=json.loads(self.rate_file.read_text()) if self.rate_file.exists() else 0
-        time.sleep(max(0,next_request-time.time()))
-        atomic_json(self.rate_file,time.time()+self.delay)
         request=urllib.request.Request(url,headers={'User-Agent':'TanuloPlantCatalog/1.0'})
-        with urllib.request.urlopen(request,timeout=60) as response:
-            # Nincs továbblépés bejelentkezésre, más hostra vagy hibaoldalra.
-            if urllib.parse.urlparse(response.url).netloc!=parsed.netloc:
-                raise ValueError('A válasz más webhelyre irányított át.')
-            raw=response.read()
+        for attempt in range(3):
+            next_request=json.loads(self.rate_file.read_text()) if self.rate_file.exists() else 0
+            time.sleep(max(0,next_request-time.time()))
+            atomic_json(self.rate_file,time.time()+self.delay)
+            try:
+                with urllib.request.urlopen(request,timeout=60) as response:
+                    if urllib.parse.urlparse(response.url).netloc!=parsed.netloc:
+                        raise ValueError('A válasz más webhelyre irányított át.')
+                    raw=response.read()
+                break
+            except urllib.error.HTTPError as error:
+                if attempt==2 or error.code not in (429,500,502,503,504):raise
+                retry_after=error.headers.get('Retry-After','')
+                if retry_after.isdigit():
+                    atomic_json(self.rate_file,time.time()+max(self.delay,int(retry_after)))
+                elif retry_after:
+                    raise
+            except (urllib.error.URLError,TimeoutError):
+                if attempt==2:raise
         cache.write_bytes(raw)
         return raw if binary else raw.decode('utf-8')
 
@@ -175,10 +186,10 @@ def collect(index_only=False, cached_profiles=False, publish_batches=False):
                 atomic_json(status_path,status)
                 continue
             suffix=Path(urllib.parse.urlparse(plant['imageUrl']).path).suffix.lower()
-            if suffix not in ('.jpg','.jpeg','.png','.webp'):
-                raise ValueError('Ismeretlen képformátum.')
-            if not (image.startswith(b'\xff\xd8') or image.startswith(b'\x89PNG') or image.startswith(b'RIFF')):
-                raise ValueError('A fotó válasza nem képfájl.')
+            if suffix not in ('.jpg','.jpeg','.png','.webp') or not (image.startswith(b'\xff\xd8') or image.startswith(b'\x89PNG\r\n\x1a\n') or (image.startswith(b'RIFF') and image[8:12]==b'WEBP')):
+                status['missing'].append({'latin':plant['latin'],'reason':'A forrás képe nem olvasható.'})
+                atomic_json(status_path,status)
+                continue
             target=REPO/'assets'/'newgarden'/(plant['id']+suffix)
             target.parent.mkdir(parents=True,exist_ok=True)
             target.write_bytes(image)
@@ -192,7 +203,7 @@ def collect(index_only=False, cached_profiles=False, publish_batches=False):
             'collectedAt':time.strftime('%Y-%m-%d'),'status':status,'plants':profiles})
         atomic_json(status_path,status)
         print(json.dumps({k:v for k,v in status.items() if k!='missing'},ensure_ascii=False),flush=True)
-        if publishing and (len(profiles)<=5 or len(profiles)%5==0):
+        if publishing and (len(profiles)<=10 or len(profiles)%25==0):
             try:
                 from release_newgarden import release
                 release()
