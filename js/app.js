@@ -1,9 +1,9 @@
-import { mountLearning } from './learning.js?v=1.4.12';
-import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.12';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.12';
-import { mountMatching } from './matching.js?v=1.4.12';
+import { mountLearning } from './learning.js?v=1.4.13';
+import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.13';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.13';
+import { mountMatching } from './matching.js?v=1.4.13';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.12';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.13';
 let learning;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -98,11 +98,16 @@ function renderCards() {
   const term=normalizeAnswer($('plantSearch').value);
   const category=$('plantCategory').value;
   const filtered=CATALOG_PLANTS.filter(p=>(!category||p.category===category)&&normalizeAnswer(p.name+p.latin+p.aliases.join('')).includes(term));
-  $('plantGrid').innerHTML=filtered.slice(0,plantLimit).map(p=>`<button class="plant-tile" type="button" data-plant="${p.id}" aria-label="${esc(p.name)} tanulókártyája"><img src="${esc(p.thumbnail||p.image)}" width="300" height="375" alt="${esc(p.name)}" loading="lazy"><span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p><span class="tile-cta">Kártya megnyitása ↗</span></button>`).join(''); $('noPlants').hidden=filtered.length>0;$('morePlants').hidden=filtered.length<=plantLimit;
+  $('plantGrid').innerHTML=filtered.slice(0,plantLimit).map(p=>`<button class="plant-tile" type="button" data-plant="${p.id}" aria-label="${esc(p.name)} tanulókártyája">${p.image?`<img src="${esc(p.thumbnail||p.image)}" width="300" height="375" alt="${esc(p.name)}" loading="lazy">`:''}<span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p><span class="tile-cta">Kártya megnyitása ↗</span></button>`).join(''); $('noPlants').hidden=filtered.length>0;$('morePlants').hidden=filtered.length<=plantLimit;
 }
 function openPlant(id) {
   const p=CATALOG_PLANTS.find(plant=>plant.id===id); if(!p)return;
-  $('cardDialogContent').innerHTML=`<div id="plantFront"><div class="question-photo-wrap"><img class="plant-detail-image" src="${esc(p.thumbnail||p.image)}" alt="${esc(p.name)}"><button id="cardZoomButton" class="zoom-button" type="button" aria-haspopup="dialog" aria-controls="zoomDialog">Kép nagyítása</button></div><div class="plant-detail-copy"><span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p></div></div><div id="plantBack" class="plant-detail-copy" hidden><p class="eyebrow">A KÁRTYA HÁTOLDALA</p><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p>${careHTML(p)}</div><div class="plant-card-actions"><button id="flipCard" class="btn btn-outline-forest w-100" type="button" aria-pressed="false" aria-controls="plantFront plantBack">Megfordítás: gondozási tudnivalók ↻</button><p class="small-note">Ez a tanulókártya. Jutalom a feladatok helyes megoldásáért jár.</p><button id="cardStartButton" class="btn btn-start" type="button">Feladatokhoz →</button></div>`;
+  if(!p.image){
+    $('cardDialogContent').innerHTML=`<div class="plant-detail-copy"><span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p>${careHTML(p)}</div>`;
+    $('cardDialog').showModal();
+    return;
+  }
+  $('cardDialogContent').innerHTML=`<div id="plantFront"><div class="question-photo-wrap"><img class="plant-detail-image" src="${esc(p.thumbnail||p.image)}" alt="${esc(p.name)}"><button id="cardZoomButton" class="zoom-button" type="button" aria-haspopup="dialog" aria-controls="zoomDialog">Kép nagyítása</button></div><div class="plant-detail-copy"><span class="tile-category">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p>${p.id==='ng-68d8f90fdeb987a1' && p.image==='assets/catalog/ng-68d8f90fdeb987a1-zoom.webp' ? '<p class="small-note">Fotó: David J. Stang · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · átméretezve</p>' : ''}</div></div><div id="plantBack" class="plant-detail-copy" hidden><p class="eyebrow">A KÁRTYA HÁTOLDALA</p><h2>${esc(p.name)}</h2><p class="latin-name">${esc(p.latin)}</p>${careHTML(p)}</div><div class="plant-card-actions"><button id="flipCard" class="btn btn-outline-forest w-100" type="button" aria-pressed="false" aria-controls="plantFront plantBack">Megfordítás: gondozási tudnivalók ↻</button><p class="small-note">Ez a tanulókártya. Jutalom a feladatok helyes megoldásáért jár.</p><button id="cardStartButton" class="btn btn-start" type="button">Feladatokhoz →</button></div>`;
   $('cardDialog').showModal();
   $('cardZoomButton').addEventListener('click',()=>{
     $('zoomImage').src=p.image;
