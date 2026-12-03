@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isCorrect } from '../js/domain.js';
 import { CATALOG_PLANTS } from '../js/plants.js';
-import { LESSONS } from '../js/lessons.js';
-import { newLesson,validLesson,answerLesson,advanceLesson,reviewRecord,recommendedLesson,mountLearning } from '../js/learning.js';
+import { LESSONS, practiceTaskFor } from '../js/lessons.js';
+import { newLesson,validLesson,answerLesson,advanceLesson,reviewRecord,recommendedLesson,mountLearning,newLearningRound,nextRoundLesson } from '../js/learning.js';
 
 test('a tananyag minden növényt tartalmaz, a leckék megoldhatók',()=>{
-  assert.equal(LESSONS.filter(l=>l.group==='basics').length,14);
+  const basics=LESSONS.filter(l=>l.group==='basics');
+  assert.ok(basics.length>=100);
   const plantLessons=LESSONS.filter(l=>l.group==='plants');
   assert.deepEqual(plantLessons.map(l=>l.id),CATALOG_PLANTS.map(plant=>`plant-${plant.id}`));
-  assert.equal(new Set(LESSONS.map(l=>l.id)).size,14+CATALOG_PLANTS.length);
+  assert.equal(new Set(LESSONS.map(l=>l.id)).size,basics.length+CATALOG_PLANTS.length);
   for(const plant of CATALOG_PLANTS.filter(plant=>!plant.image)){
     const lesson=plantLessons.find(lesson=>lesson.id===`plant-${plant.id}`);
     assert.ok(lesson.steps.every(step=>!step.image));
@@ -59,8 +60,68 @@ test('külön felhasználók és vendég félbehagyott leckéi elkülönülnek',
     const app=mountLearning(root);app.setUser('one');app.start('photosynthesis');
     app.setUser('two');assert.ok(root.innerHTML.includes('Előbb megtanulom.'));app.start('greenhouse');
     app.setUser('one');assert.ok(root.innerHTML.includes('A növény a fény energiájával'));assert.ok(!root.innerHTML.includes('A légköri üvegházhatás'));
-    app.setUser(null);assert.ok(root.innerHTML.includes('0 / 14 befejezve'));
+    app.setUser(null);assert.ok(root.innerHTML.includes('0 / '+LESSONS.filter(l=>l.group==='basics').length+' befejezve'));
     assert.equal(JSON.parse(values.get('tanulo-lessons-v1:one')).current.id,'photosynthesis');
     assert.equal(JSON.parse(values.get('tanulo-lessons-v1:two')).current.id,'greenhouse');
   }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
+
+test('a feladatokat a kör tíz növénye és két kerti alapleckéje nyitja meg',()=>{
+  const previous=globalThis.localStorage,values=new Map();
+  globalThis.localStorage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};
+  function makeLearning(){
+    const listeners={};
+    const root={innerHTML:'',addEventListener:(name,fn)=>listeners[name]=fn,querySelector(){return null;},scrollIntoView(){}};
+    const api=mountLearning(root);
+    api.setUser('guided');
+    return {api,listeners,root};
+  }
+  const state=()=>JSON.parse(values.get('tanulo-lessons-v1:guided'));
+  function click(view,attribute){
+    view.listeners.click({target:{closest:()=>({dataset:{},hasAttribute:name=>name===attribute})}});
+  }
+  function finishLesson(view,id){
+    view.api.start(id);
+    const lesson=LESSONS.find(item=>item.id===id);
+    for(const step of lesson.steps){
+      if(step.type!=='read')view.listeners.submit({preventDefault(){},target:{id:'learnAnswer'},submitter:{name:'choice',value:step.answers[0]}});
+      click(view,'data-next');
+    }
+  }
+  try{
+    let view=makeLearning();
+    assert.equal(view.api.canPlay(),false);
+    click(view,'data-plan-next');
+    const firstPlan=state().plan;
+    assert.equal(state().current.id,firstPlan.plants[0]);
+    assert.deepEqual([firstPlan.plants.length,firstPlan.basics.length],[10,2]);
+    for(const id of [...firstPlan.plants,...firstPlan.basics.slice(0,1)])finishLesson(view,id);
+    assert.equal(view.api.canPlay(),false);
+    assert.equal(nextRoundLesson(state().plan),firstPlan.basics[1]);
+    view=makeLearning();
+    const before=view.api.taskKey();
+    assert.equal(view.api.canPlay(),false);
+    finishLesson(view,firstPlan.basics[1]);
+    assert.equal(view.api.canPlay(),true);
+    view.api.finishTasks();
+    assert.equal(view.api.canPlay(),false);
+    view.api.nextRound();
+    assert.notEqual(view.api.taskKey(),before);
+    assert.equal(view.api.canPlay(),false);
+    assert.ok(state().plan.plants.every(id=>!firstPlan.plants.includes(id)));
+    assert.ok(state().plan.basics.every(id=>!firstPlan.basics.includes(id)));
+  }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
+test('a kerti alapleckék ismétlődnek, és fotó nélkül is van gyakorlófeladat',()=>{
+  const basics=LESSONS.filter(lesson=>lesson.group==='basics');
+  const records=Object.fromEntries(basics.map((lesson,index)=>[lesson.id,{completed:index}]));
+  assert.deepEqual(newLearningRound(records,52).basics,basics.slice(0,2).map(lesson=>lesson.id));
+  const plant=CATALOG_PLANTS.find(item=>!item.image);
+  assert.ok(plant);
+  const group=[plant,...CATALOG_PLANTS.slice(0,9)];
+  const recognition=practiceTaskFor(plant,'recognition',group);
+  assert.ok(recognition.prompt.includes(plant.latin));
+  assert.ok(isCorrect(plant.name,recognition.answers));
+  const matching=practiceTaskFor(plant,'matching',group);
+  assert.ok(matching.pairs.every(pair=>group.some(item=>pair.label===item.name+' · '+item.latin)));
 });
