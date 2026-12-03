@@ -1,14 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isCorrect } from '../js/domain.js';
-import { PLANTS } from '../js/plants.js';
+import { CATALOG_PLANTS } from '../js/plants.js';
 import { LESSONS } from '../js/lessons.js';
 import { newLesson,validLesson,answerLesson,advanceLesson,reviewRecord,recommendedLesson,mountLearning } from '../js/learning.js';
 
-test('a teljes kezdő tananyag: 14 alaplecke, 10 növény, megoldható kérdések',()=>{
+test('a tananyag minden növényt tartalmaz, a leckék megoldhatók',()=>{
   assert.equal(LESSONS.filter(l=>l.group==='basics').length,14);
-  assert.equal(LESSONS.filter(l=>l.group==='plants').length,PLANTS.length);
-  assert.equal(new Set(LESSONS.map(l=>l.id)).size,14+PLANTS.length);
+  const plantLessons=LESSONS.filter(l=>l.group==='plants');
+  assert.deepEqual(plantLessons.map(l=>l.id),CATALOG_PLANTS.map(plant=>`plant-${plant.id}`));
+  assert.equal(new Set(LESSONS.map(l=>l.id)).size,14+CATALOG_PLANTS.length);
+  for(const plant of CATALOG_PLANTS.filter(plant=>!plant.image)){
+    const lesson=plantLessons.find(lesson=>lesson.id===`plant-${plant.id}`);
+    assert.ok(lesson.steps.every(step=>!step.image));
+    assert.ok(lesson.steps.some(step=>step.prompt?.includes(plant.latin)));
+  }
   for(const lesson of LESSONS){const state=newLesson(lesson.id);assert.ok(validLesson(state));let safety=0;
     while(state.queue.length){assert.ok(++safety<20);const step=lesson.steps[state.queue[0]];
       if(step.type!=='read'){assert.ok(step.answers.length);if(step.options)assert.equal(step.options.filter(o=>isCorrect(o,step.answers)).length,1);assert.equal(answerLesson(state,step.answers[0]),true);}

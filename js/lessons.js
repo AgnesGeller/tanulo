@@ -1,12 +1,76 @@
-import { isCorrect } from './domain.js';
-import { PLANTS } from './plants.js?v=1.4.13';
-import { taskFor } from './tasks.js?v=1.4.13';
+import { isCorrect, normalizeAnswer } from './domain.js';
+import { CATALOG_PLANTS, PLANTS } from './plants.js?v=1.4.14';
+import { taskFor } from './tasks.js?v=1.4.14';
 
 const read=(title,...lines)=>({type:'read',title,lines});
 const question=(prompt,answers,explanation,options)=>({type:options?'choice':'text',prompt,answers,explanation,options});
 function basics(id,title,intro,facts,prompt,answer,wrong,recall,aliases,explanation){
   return {id,group:'basics',title,steps:[read(title,...intro),question(prompt,[answer],explanation,[answer,...wrong]),read('A kertben így használd',...facts),question(recall,aliases,explanation)]};
 }
+const plantsWithTasks=new Map(PLANTS.map(plant=>[plant.id,plant]));
+const plantNames=[...new Set(CATALOG_PLANTS.map(plant=>plant.name))];
+const practicalPrompts=new Map([
+  ['Fényigény','Mennyi fényt szeret ez a növény?'],
+  ['Vízigény','Milyen a növény vízigénye?'],
+  ['Virágzási idő','Mikor virágzik ez a növény?'],
+  ['Téli lombtartás','Hogyan tartja meg a lombját télen?'],
+  ['Talajigény (pH)','Milyen kémhatású talajt kedvel?'],
+  ['Várható magasság','Mekkora magasságot érhet el?']
+]);
+const factOptions=new Map([...practicalPrompts].map(([label,prompt])=>[label,{prompt,values:new Map()}]));
+for(const plant of CATALOG_PLANTS){
+  for(const {label,value} of plant.facts||[]){
+    const options=factOptions.get(label);
+    if(options&&value.trim().length<=120&&normalizeAnswer(value))options.values.set(normalizeAnswer(value),value);
+  }
+}
+
+function practicalQuestion(facts){
+  for(const [label,{prompt,values}] of factOptions){
+    const fact=facts.find(item=>item.label===label&&values.has(normalizeAnswer(item.value))&&item.value.length<=120);
+    if(!fact)continue;
+    const alternatives=[];
+    for(const [key,value] of values){
+      if(key!==normalizeAnswer(fact.value))alternatives.push(value);
+      if(alternatives.length===2)break;
+    }
+    if(alternatives.length)return question(prompt,[fact.value],`${label}: ${fact.value}`,[fact.value,...alternatives]);
+  }
+}
+
+function plantLesson(plant){
+  const existing=plantsWithTasks.get(plant.id);
+  const title=plant.catalogEntry?`${plant.name} · ${plant.latin}`:plant.name;
+  return {id:`plant-${plant.id}`,group:'plants',search:`${plant.name} ${plant.latin} ${plant.aliases.join(' ')}`,
+    title,steps:existing?existingPlantSteps(existing):catalogPlantSteps(plant)};
+}
+
+function existingPlantSteps(plant){
+  const gap=taskFor(plant.id,'gap');
+  return [
+    {...read(plant.name,plant.latin,plant.clue),image:plant.image},
+    {...question('Melyik növény ez?',plant.aliases,`${plant.name}. ${plant.clue}`,
+      [plant.name,...plantNames.filter(name=>!isCorrect(name,plant.aliases)).slice(0,2)]),image:plant.image},
+    read('A növény jellemzői',...(plant.facts?plant.description.slice(0,5):[
+      `Fény: ${plant.light}. Víz: ${plant.water}. Méret: ${plant.size}. Virágzás: ${plant.bloom}.`,plant.care,plant.health])),
+    ...(plant.facts?[read('A növény igényei',...plant.facts.map(fact=>`${fact.label}: ${fact.value}`))]:[]),
+    question(gap.prompt,gap.answers,`${gap.solution}. ${plant.care}`),
+    {...question('Írd be a növény magyar nevét!',plant.aliases,plant.clue),image:plant.image}
+  ];
+}
+
+function catalogPlantSteps(plant){
+  const facts=plant.facts||[];
+  const practice=practicalQuestion(facts);
+  const namePrompt=plant.image?'Mi a növény magyar neve?':`Mi a(z) ${plant.latin} magyar neve?`;
+  return [
+    {...read(plant.name,plant.latin,...plant.description),image:plant.image},
+    read('A növény igényei',...facts.filter(fact=>practicalPrompts.has(fact.label)).map(fact=>`${fact.label}: ${fact.value}`)),
+    ...(practice?[practice]:[]),
+    {...question(namePrompt,plant.aliases,`${plant.name} · ${plant.latin}`),image:plant.image}
+  ].filter(step=>step.type!=='read'||step.lines.length);
+}
+
 export const LESSONS=[
   basics('photosynthesis','Fotoszintézis',[
     'A növény a fény energiájával vízből és szén-dioxidból cukrot készít. A cukor energiát és építőanyagot ad a növekedéshez; közben oxigén keletkezik.',
@@ -30,12 +94,5 @@ export const LESSONS=[
   basics('drainage','Vízelvezetés',['A tartósan megálló víz nemcsak a burkolatot, hanem a növények gyökereit is károsíthatja. A víz útját a teljes területen kell megérteni.'],['Eső után figyeld meg, honnan folyik és hol áll meg a víz.','A terep és a burkolat lejtését a terv szerint alakítsd. A vizet ne vezesd ellenőrzés nélkül épülethez vagy szomszédos területre.'],'Mit figyelsz meg eső után?','A víz útját és a pangó vizes helyeket',['Csak a talajfelszín száraz foltjait','Csak a korábbi öntözés időpontját'],'Hogyan nevezzük az egy helyben megálló vizet? ___ víz.',['pangó'],'A pangó víz levegőtlenné teheti a talajt. A vízelvezetést tervezetten kell megoldani.'),
   basics('seasons','Évszakos teendők',['A kertészeti naptár támpont, de az időjárás és a növény állapota is számít. Fagyos, átázott vagy hőstresszes körülmények között más lehet a helyes teendő.'],['Tavasszal figyeld az induló növekedést; nyáron a vízellátást és a hőstresszt; ősszel a telelés előkészítését.','Metszési időpontot növényenként válassz. A lehullott levelekből az egészséges anyag megfelelő helyen hasznosítható.'],'Mit nézel a naptár mellett?','Az időjárást és a növény állapotát',['Csak az előző évi munkanaptárt','Csak a növény vásárláskori méretét'],'Melyik évszakban különösen fontos a hőstressz figyelése?',['nyáron','nyár'],'Nyáron a hőség és a szárazság külön figyelmet igényel. A munkát mindig a körülményekhez igazítsd.'),
   basics('safety','Biztonságos kerti munka',['Munkakezdés előtt ellenőrizd a gépet, a védőburkolatokat, a munkaterületet és az előírt védőfelszerelést. Csak olyan gépet használj, amelynek kezelésére felkészítettek.'],['Tisztítás vagy elakadás megszüntetése előtt állítsd le és a használati útmutató szerint válaszd le az energiaforrásról a gépet. Várd meg a mozgó részek teljes megállását.','A megfelelő szem-, hallás-, kéz- és lábvédelem a feladattól függ. A közelben álló embereket is védeni kell.'],'Mikor tisztítod a gép mozgó részei környékét?','Leállítás és biztonságos leválasztás után',['Alapjáraton működő gépnél','Csak a forgás lassulását megvárva'],'Minek kell teljesen megállnia tisztítás előtt? A ___ részeknek.',['mozgó','forgó'],'A kikapcsolás önmagában nem minden gépnél elég: kövesd a biztonságos leválasztás használati útmutatóban leírt módját.'),
-  ...PLANTS.map((p,i)=>{const gap=taskFor(p.id,'gap');return {id:`plant-${p.id}`,group:'plants',search:`${p.name} ${p.latin} ${p.aliases.join(' ')}`,title:p.catalogEntry?`${p.name} · ${p.latin}`:p.name,steps:[
-    {...read(p.name,p.latin,p.clue),image:p.image},
-    {...question('Melyik növény ez?',p.aliases,`${p.name}. ${p.clue}`,[p.name,...[...new Set(PLANTS.map(other=>other.name))].filter(name=>!isCorrect(name,p.aliases)).slice(0,2)]),image:p.image},
-    read('A növény jellemzői',...(p.facts?p.description.slice(0,5):[`Fény: ${p.light}. Víz: ${p.water}. Méret: ${p.size}. Virágzás: ${p.bloom}.`,p.care,p.health])),
-    ...(p.facts?[read('A növény igényei',...p.facts.map(f=>`${f.label}: ${f.value}`))]:[]),
-    question(gap.prompt,gap.answers,`${gap.solution}. ${p.care}`),
-    {...question('Írd be a növény magyar nevét!',p.aliases,p.clue),image:p.image}
-  ]};})
+  ...CATALOG_PLANTS.map(plant=>plantLesson(plant))
 ];

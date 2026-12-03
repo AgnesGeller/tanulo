@@ -1,9 +1,9 @@
-import { mountLearning } from './learning.js?v=1.4.13';
-import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.13';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.13';
-import { mountMatching } from './matching.js?v=1.4.13';
+import { mountLearning } from './learning.js?v=1.4.14';
+import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.14';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.14';
+import { mountMatching } from './matching.js?v=1.4.14';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.13';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.14';
 let learning;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
