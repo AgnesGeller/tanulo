@@ -1,7 +1,7 @@
 import { isCorrect, normalizeAnswer } from './domain.js';
-import { CATALOG_PLANTS, PLANTS } from './plants.js?v=1.4.16';
-import { taskFor } from './tasks.js?v=1.4.16';
-import { GARDEN_LESSONS } from './garden-lessons.js?v=1.4.16';
+import { CATALOG_PLANTS, PLANTS } from './plants.js?v=1.4.17';
+import { taskFor } from './tasks.js?v=1.4.17';
+import { GARDEN_LESSONS } from './garden-lessons.js?v=1.4.17';
 
 const read=(title,...lines)=>({type:'read',title,lines});
 const question=(prompt,answers,explanation,options)=>({type:options?'choice':'text',prompt,answers,explanation,options});
@@ -84,19 +84,20 @@ export function practiceTaskFor(plant,kind,group){
     if(practice)return {kind,prompt:practice.prompt,answers:practice.answers,solution:practice.answers[0]};
     kind='recognition';
   }
-  return {kind,prompt:plant.image?'Mi a növény magyar neve?':`Melyik növény latin neve a(z) ${plant.latin}?`,
+  return {kind,prompt:plant.image&&!plant.illustration?'Mi a növény magyar neve?':`Melyik növény latin neve a(z) ${plant.latin}?`,
     answers:plant.aliases,solution:plant.name};
 }
 
 function catalogPlantSteps(plant){
   const facts=plant.facts||[];
   const practice=practicalQuestion(facts);
-  const namePrompt=plant.image?'Mi a növény magyar neve?':`Mi a(z) ${plant.latin} magyar neve?`;
+  const photo=plant.illustration?null:plant.image;
+  const namePrompt=photo?'Mi a növény magyar neve?':`Mi a(z) ${plant.latin} magyar neve?`;
   return [
     {...read(plant.name,plant.latin,...plant.description),image:plant.image},
     read('A növény igényei',...facts.filter(fact=>practicalPrompts.has(fact.label)).map(fact=>`${fact.label}: ${fact.value}`)),
     ...(practice?[practice]:[]),
-    {...question(namePrompt,plant.aliases,`${plant.name} · ${plant.latin}`),image:plant.image}
+    {...question(namePrompt,plant.aliases,`${plant.name} · ${plant.latin}`),image:photo}
   ].filter(step=>step.type!=='read'||step.lines.length);
 }
 

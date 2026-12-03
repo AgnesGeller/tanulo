@@ -1,4 +1,5 @@
-import { IMPORTED_PLANTS } from './plant-catalog.js?v=1.4.16';
+import { IMPORTED_PLANTS } from './plant-catalog.js?v=1.4.17';
+import { ILLUSTRATED_PLANTS } from './plant-illustrations.js?v=1.4.17';
 const ORIGINAL_PLANTS = [
   { id:'pyracantha', name:'Tűztövis', latin:'Pyracantha coccinea', aliases:['tűztövis','közönséges tűztövis'], category:'Cserje', light:'Nap / félárnyék', water:'Mérsékelt', size:'2–3 m', bloom:'Május–június', care:'Sűrű, tövises ágrendszerű cserje. Alakításkor óvd a virágzó és termést hozó részeket; használj erős kesztyűt.', health:'Levél- és hajtáselváltozásnál vizsgáld meg a növényt, és jelezd a csoportvezetőnek.', clue:'Ősszel élénk színű termésekkel díszítő, tövises cserje.', task:'Metszés és alakítás' },
   { id:'taxus', name:'Tiszafa', latin:'Taxus baccata', aliases:['tiszafa','közönséges tiszafa'], category:'Örökzöld', light:'Nap / félárnyék / árnyék', water:'Mérsékelt', size:'Alapfaj: 15–20 m', bloom:'Március–április', care:'Jól alakítható örökzöld. A metszési hulladékot gondosan gyűjtsd össze; a növény mérgező részeket tartalmaz.', health:'Legyengült növényen pajzstetvek és atkák is megjelenhetnek.', clue:'Lapos tűlevelei között piros magköpenyek jelenhetnek meg.', task:'Sövénynyírás' },
@@ -23,5 +24,10 @@ function combinePlants(imported) {
   });
   return [...original,...imported.filter(plant=>!matched.has(plant.id)).map(Object.freeze)];
 }
-export const CATALOG_PLANTS = combinePlants(IMPORTED_PLANTS);
+function withIllustration(plant) {
+  if(plant.image || !ILLUSTRATED_PLANTS.has(plant.id))return plant;
+  const path=`assets/catalog/${plant.id}-illustration`;
+  return Object.freeze({...plant,image:`${path}.webp`,thumbnail:`${path}-thumb.webp`,illustration:true});
+}
+export const CATALOG_PLANTS = combinePlants(IMPORTED_PLANTS.map(withIllustration));
 export const PLANTS = combinePlants(IMPORTED_PLANTS.filter(plant=>plant.gap));

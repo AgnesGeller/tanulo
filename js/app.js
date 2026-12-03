@@ -1,10 +1,10 @@
-import { mountLearning } from './learning.js?v=1.4.16';
-import { practiceTaskFor } from './lessons.js?v=1.4.16';
-import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.16';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.16';
-import { mountMatching } from './matching.js?v=1.4.16';
+import { mountLearning } from './learning.js?v=1.4.17';
+import { practiceTaskFor } from './lessons.js?v=1.4.17';
+import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.17';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.17';
+import { mountMatching } from './matching.js?v=1.4.17';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.16';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.17';
 let learning;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -179,7 +179,7 @@ function renderQuestion() {
   $('streakLabel').textContent=round.streak>1?round.streak+' helyes egymás után!':'Minden helyes válasz számít.';
   $('roundProgress').style.width=round.results.length*20+'%';document.querySelector('.round-track').setAttribute('aria-valuenow',round.results.length);
   $('questionReward').textContent='+'+formatMoney(q.amount);
-  const showPhoto=recognition&&Boolean(p.image);
+  const showPhoto=recognition&&Boolean(p.image)&&!p.illustration;
   $('taskBody').classList.toggle('text-task',!showPhoto);
   $('questionPhotoWrap').hidden=!showPhoto;
   if(showPhoto)$('questionPhoto').src=p.image;

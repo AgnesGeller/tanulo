@@ -116,7 +116,7 @@ test('a kerti alapleckék ismétlődnek, és fotó nélkül is van gyakorlófela
   const basics=LESSONS.filter(lesson=>lesson.group==='basics');
   const records=Object.fromEntries(basics.map((lesson,index)=>[lesson.id,{completed:index}]));
   assert.deepEqual(newLearningRound(records,52).basics,basics.slice(0,2).map(lesson=>lesson.id));
-  const plant=CATALOG_PLANTS.find(item=>!item.image);
+  const plant=CATALOG_PLANTS.find(item=>!item.image||item.illustration);
   assert.ok(plant);
   const group=[plant,...CATALOG_PLANTS.slice(0,9)];
   const recognition=practiceTaskFor(plant,'recognition',group);
@@ -124,4 +124,15 @@ test('a kerti alapleckék ismétlődnek, és fotó nélkül is van gyakorlófela
   assert.ok(isCorrect(plant.name,recognition.answers));
   const matching=practiceTaskFor(plant,'matching',group);
   assert.ok(matching.pairs.every(pair=>group.some(item=>pair.label===item.name+' · '+item.latin)));
+});
+
+test('a növényi illusztráció megjelenik a leckében, a névfelidézés szöveges marad',()=>{
+  const illustrations=CATALOG_PLANTS.filter(plant=>plant.illustration);
+  assert.ok(illustrations.length>=7);
+  for(const plant of illustrations){
+    const lesson=LESSONS.find(item=>item.id===`plant-${plant.id}`);
+    assert.equal(lesson.steps[0].image,plant.image);
+    assert.ok(lesson.steps.slice(1).every(step=>!step.image));
+    assert.ok(practiceTaskFor(plant,'recognition',[]).prompt.includes(plant.latin));
+  }
 });
