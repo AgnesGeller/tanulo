@@ -1,4 +1,4 @@
-import { NEW_GARDEN_PLANTS } from './newgarden-data.js?v=1.4.11';
+import { IMPORTED_PLANTS } from './plant-catalog.js?v=1.4.12';
 const ORIGINAL_PLANTS = [
   { id:'pyracantha', name:'Tűztövis', latin:'Pyracantha coccinea', aliases:['tűztövis','közönséges tűztövis'], category:'Cserje', light:'Nap / félárnyék', water:'Mérsékelt', size:'2–3 m', bloom:'Május–június', care:'Sűrű, tövises ágrendszerű cserje. Alakításkor óvd a virágzó és termést hozó részeket; használj erős kesztyűt.', health:'Levél- és hajtáselváltozásnál vizsgáld meg a növényt, és jelezd a csoportvezetőnek.', clue:'Ősszel élénk színű termésekkel díszítő, tövises cserje.', task:'Metszés és alakítás' },
   { id:'taxus', name:'Tiszafa', latin:'Taxus baccata', aliases:['tiszafa','közönséges tiszafa'], category:'Örökzöld', light:'Nap / félárnyék / árnyék', water:'Mérsékelt', size:'Alapfaj: 15–20 m', bloom:'Március–április', care:'Jól alakítható örökzöld. A metszési hulladékot gondosan gyűjtsd össze; a növény mérgező részeket tartalmaz.', health:'Legyengült növényen pajzstetvek és atkák is megjelenhetnek.', clue:'Lapos tűlevelei között piros magköpenyek jelenhetnek meg.', task:'Sövénynyírás' },
@@ -13,4 +13,15 @@ const ORIGINAL_PLANTS = [
 ].map(plant => Object.freeze({ ...plant, image:`assets/plants/${plant.id}.jpg` }));
 
 const sameLatin=(a,b)=>a.toLocaleLowerCase('hu').replace(/\s+/g,' ').trim()===b.toLocaleLowerCase('hu').replace(/\s+/g,' ').trim();
-export const PLANTS = [...ORIGINAL_PLANTS.map(p=>{const n=NEW_GARDEN_PLANTS.find(n=>sameLatin(n.latin,p.latin));return n?Object.freeze({...n,id:p.id,aliases:[...new Set([...p.aliases,...n.aliases])] }):p;}),...NEW_GARDEN_PLANTS.filter(n=>!ORIGINAL_PLANTS.some(p=>sameLatin(n.latin,p.latin))).map(Object.freeze)];
+function combinePlants(imported) {
+  const matched=new Set();
+  const original=ORIGINAL_PLANTS.map(plant=>{
+    const match=imported.find(item=>!matched.has(item.id)&&sameLatin(item.latin,plant.latin));
+    if(!match)return plant;
+    matched.add(match.id);
+    return Object.freeze({...match,id:plant.id,aliases:[...new Set([...plant.aliases,...match.aliases])]});
+  });
+  return [...original,...imported.filter(plant=>!matched.has(plant.id)).map(Object.freeze)];
+}
+export const CATALOG_PLANTS = combinePlants(IMPORTED_PLANTS);
+export const PLANTS = combinePlants(IMPORTED_PLANTS.filter(plant=>plant.gap));
