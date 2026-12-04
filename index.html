@@ -26,20 +26,48 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
-  <link rel="stylesheet" href="css/style.css?v=1.4.18">
-  <script type="module" src="js/app.js?v=1.4.18"></script>
+  <link rel="stylesheet" href="css/style.css?v=1.4.19">
+  <script type="module" src="js/app.js?v=1.4.19"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ugrás a tartalomhoz</a>
   <header class="app-header">
     <div class="container header-inner">
-      <a class="brand" href="#home" aria-label="Tanuló kezdőlap"><img src="assets/icon-192.png" width="44" height="44" alt=""><span>tanuló<span class="brand-caption">DÍSZKERTEK</span></span></a>
+      <a class="brand" href="#start" aria-label="Tanuló kezdőlap"><img src="assets/icon-192.png" width="44" height="44" alt=""><span>tanuló<span class="brand-caption">DÍSZKERTEK</span></span></a>
       <div class="header-actions"><button id="soundButton" class="utility-button" aria-pressed="true" type="button">♫ <span>Hang be</span></button><button class="utility-button" data-open="toolsDialog" type="button">↓ <span>Telepítés</span></button><button id="refreshButton" class="utility-button" type="button" aria-busy="false"><span class="refresh-icon" aria-hidden="true">↻</span><span id="refreshLabel">Frissítés</span></button></div>
     </div>
   </header>
   <div class="container session-bar" aria-label="Tanuló-belépés"><span id="sessionLabel" role="status">Szabad gyakorlás</span><button id="sessionAction" class="btn btn-outline-forest" type="button">Belépés</button></div>
   <div id="connection" class="connection-strip" role="status" hidden></div>
   <main id="main" class="container app-main" tabindex="-1">
+    <section id="start" class="view launch-view" aria-labelledby="startTitle">
+      <h1 id="startTitle">Mit szeretnél csinálni?</h1>
+      <div class="launch-actions">
+        <a href="#learn" data-lesson-library class="btn btn-forest">Tanulás</a>
+        <a href="#tasks" class="btn btn-outline-forest">Feladatok</a>
+      </div>
+      <section id="continuePanel" class="launch-continue" aria-labelledby="continueTitle" hidden>
+        <h2 id="continueTitle">Folytatom, ahol abbahagytam</h2>
+        <button id="resumeLesson" class="launch-resume" type="button" hidden><span>Folytatom a leckét</span><small id="resumeLessonTitle"></small></button>
+        <button id="resumeTask" class="launch-resume" type="button" hidden><span>Folytatom a feladatot</span><small id="resumeTaskTitle"></small></button>
+      </section>
+    </section>
+    <section id="tasks" class="view launch-view" aria-labelledby="tasksTitle" hidden>
+      <h1 id="tasksTitle">Feladatok</h1>
+      <div class="task-choices" role="group" aria-label="Feladattípus választása">
+        <button class="task-choice" type="button" data-task-kind="recognition" aria-pressed="true">Növényfelismerés</button>
+        <button class="task-choice" type="button" data-task-kind="gap" aria-pressed="false">Mondatkiegészítés</button>
+        <button class="task-choice" type="button" data-task-kind="matching" aria-pressed="false">Összehúzós párosítás</button>
+      </div>
+    </section>
+    <section id="more" class="view launch-view" aria-labelledby="moreTitle" hidden>
+      <h1 id="moreTitle">Továbbiak</h1>
+      <div class="launch-links">
+        <a href="#cards" class="btn btn-outline-forest">Növénytár</a>
+        <a href="#progress" class="btn btn-outline-forest">Eredményeim</a>
+        <a href="#office" id="officeNav" class="btn btn-outline-forest" hidden>Iroda</a>
+      </div>
+    </section>
     <section id="cards" class="view" aria-labelledby="cardsTitle" hidden>
       <div class="page-heading"><div><p class="eyebrow">A SAJÁT NÖVÉNYTÁRAD</p><h1 id="cardsTitle">Ismerd meg a növényeket.</h1><p>Itt megtanulhatod a növények nevét és gondozását. A feladatokban felismeréssel, mondatkiegészítéssel és párosítással szerezhetsz jutalmat.</p></div><span id="cardCount" class="count-label">NÖVÉNYTÁR</span></div>
       <div class="cards-task-start"><button id="cardsStartButton" class="btn btn-start" type="button">Feladatokhoz →</button><p class="small-note">5 feladat · 3 újrapróbálkozás · Céges jutalomhoz lépj be.</p></div>
@@ -48,14 +76,9 @@
       <select id="plantCategory" class="form-select mb-3"><option value="">Minden kategória</option></select>
       <div id="plantGrid" class="plant-grid"></div><button id="morePlants" class="btn btn-outline-forest mt-3" type="button" hidden>További növények →</button><p id="noPlants" class="empty-state" hidden>Nincs ilyen találat. Próbáld a név egy rövidebb részletét.</p>
     </section>
-    <section id="learn" class="view learning-view" aria-label="Tanulás"><div id="learningContent"></div></section>
+    <section id="learn" class="view learning-view" aria-label="Tanulás" hidden><div id="learningContent"></div></section>
     <section id="home" class="view play-view task-home" aria-labelledby="playTitle" hidden>
-      <a class="learn-home-link" href="#learn"><strong>Tanuláshoz →</strong><span>Rövid leckék, segítség és ismétlés</span></a>
-      <div class="task-choices" role="group" aria-label="Feladattípus választása">
-        <button class="task-choice" type="button" data-task-kind="recognition" aria-pressed="true">Növényfelismerés</button>
-        <button class="task-choice" type="button" data-task-kind="gap" aria-pressed="false">Mondatkiegészítés</button>
-        <button class="task-choice" type="button" data-task-kind="matching" aria-pressed="false">Összehúzós párosítás</button>
-      </div>
+      <a class="learn-home-link" href="#tasks">← Feladattípusok</a>
       <div class="task-status"><span id="playMode" class="mode-badge">Szabad gyakorlás · kifizetés nélkül</span><span id="roundCount">1 / 5 feladat</span></div>
       <div class="task-reward"><div><span id="rewardLabel">Helyes válaszért</span><strong id="questionReward">+100 Ft</strong></div><div class="round-earnings"><span>Ebben a körben</span><strong id="roundMoney">0 Ft</strong></div></div>
       <div class="round-track" role="progressbar" aria-label="Kör haladása" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="roundProgress"></div></div>
@@ -77,8 +100,8 @@
     <section id="progress" class="view" aria-labelledby="progressTitle" hidden><div class="page-heading"><div><p class="eyebrow">MINDEN HELYES VÁLASZ SZÁMÍT</p><h1 id="progressTitle">A fejlődésed látható.</h1><p id="progressCaption">A szabad gyakorlás eredménye ezen a készüléken marad meg.</p></div><button id="syncButton" class="btn btn-outline-forest" type="button">Eredmények frissítése ↻</button></div><div id="progressStats" class="progress-stats row g-0"></div><div id="levelPanel" class="level-panel"></div><h2 class="subheading">Növényenkénti haladás</h2><div id="progressList" class="progress-list"></div><h2 class="subheading">Jutalmazási sorrend</h2><p>Ugyanaz a növény naponta egyszer, összesen tíz alkalommal szerepelhet jutalmazott feladatként. Az alkalom a helyes válasszal vagy a negyedik hibával zárul le.</p><div id="rewardSchedule" class="reward-schedule"></div><p class="small-note">Az összeg a helyes válaszért jár. A sikertelen feladatért nincs levonás a korábban megszerzett jutalomból. A szabad gyakorlásért nem jár céges kifizetés.</p><h2 class="subheading">Legutóbbi jóváírások és elszámolások</h2><div id="historyList" class="history-list"></div></section>
     <section id="office" class="view" aria-labelledby="officeTitle" hidden><div class="page-heading"><div><p class="eyebrow">IRODA</p><h1 id="officeTitle">Jutalmak és elszámolások.</h1><p>A változtatások indoklással, visszakereshető naplóban kerülnek rögzítésre.</p></div><button id="exportButton" class="btn btn-outline-forest" type="button">Elszámolás letöltése</button></div><div id="officeMembers" class="office-members"></div><form id="scheduleForm" class="office-panel"><h2>Alapértelmezett jutalmak</h2><p>A módosítás az újonnan kiadott feladatokra vonatkozik.</p><div id="scheduleInputs" class="schedule-inputs"></div><button class="btn btn-forest" type="submit">Jutalomsorrend mentése</button></form></section>
   </main>
-  <footer class="app-footer container"><span>DÍSZKERTEK / TANULÓ</span><div><button class="text-button" data-open="toolsDialog" type="button">Tanuló telepítése</button><button class="text-button" data-open="rulesDialog" type="button">Játékszabályok</button><button id="logoutButton" class="text-button" type="button" hidden>Kilépés</button></div><small>1.4.18</small></footer>
-  <nav class="bottom-nav" aria-label="Főmenü"><a href="#learn" data-view="learn"><span aria-hidden="true">✎</span>Tanulás</a><a href="#home" data-view="home"><span aria-hidden="true">⌂</span>Feladatok</a><a href="#cards" data-view="cards"><span aria-hidden="true">▤</span>Kártyák</a><a href="#progress" data-view="progress"><span aria-hidden="true">↗</span>Eredményeim</a><a href="#office" id="officeNav" data-view="office" hidden><span aria-hidden="true">▦</span>Iroda</a></nav>
+  <footer class="app-footer container"><span>DÍSZKERTEK / TANULÓ</span><div><button class="text-button" data-open="toolsDialog" type="button">Tanuló telepítése</button><button class="text-button" data-open="rulesDialog" type="button">Játékszabályok</button><button id="logoutButton" class="text-button" type="button" hidden>Kilépés</button></div><small>1.4.19</small></footer>
+  <nav class="bottom-nav" aria-label="Főmenü"><a href="#start" data-view="start"><span aria-hidden="true">⌂</span>Kezdőlap</a><a href="#learn" data-view="learn" data-lesson-library><span aria-hidden="true">✎</span>Tanulás</a><a href="#tasks" data-view="tasks"><span aria-hidden="true">▤</span>Feladatok</a><a href="#more" data-view="more"><span aria-hidden="true">⋯</span>Továbbiak</a></nav>
   <dialog id="cardDialog" class="app-dialog plant-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><div id="cardDialogContent"></div></dialog>
   <dialog id="zoomDialog" class="app-dialog zoom-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><img id="zoomImage" src="assets/plants/taxus.jpg" alt="Nagyított növényfotó"></dialog>
   <dialog id="loginDialog" class="app-dialog"><button class="dialog-close" type="button" data-close aria-label="Bezárás">×</button><p class="eyebrow">A TUDÁSODÉRT JUTALOM JÁR</p><h2>Belépés</h2><p>Válaszd ki a neved, és add meg a külön ehhez az alkalmazáshoz beállított Tanuló-PIN-edet.</p><form id="loginForm"><label class="form-label" for="loginName">Név</label><select id="loginName" class="form-select mb-3" required><option value="">Válaszd ki a neved</option><option value="adam">Ádám</option><option value="agi">Ági</option><option value="attila">Attila</option><option value="bendeguz">Bendegúz</option><option value="gabor">Gábor</option><option value="gyula">Gyula</option><option value="mark">Márk</option><option value="tamas">Tamás</option><option value="zoltan">Zoltán</option></select><p id="loginAvailability" class="small-note" role="status">Válaszd ki a neved a hozzáférés ellenőrzéséhez.</p><label class="form-label" for="loginPin">Saját Tanuló-PIN</label><input id="loginPin" class="form-control mb-3" type="password" inputmode="numeric" autocomplete="current-password" required minlength="6" maxlength="64" pattern="[0-9]{6,64}" aria-describedby="pinHelp"><p id="pinHelp" class="small-note">Legalább 6 számjegy. A saját PIN-kódodat a hozzáférés aktiválásakor kapod meg.</p><p id="loginError" role="alert" class="error-text" hidden></p><button id="loginSubmit" class="btn btn-start" type="submit">Belépek →</button></form><p class="small-note mt-3">A szabad gyakorlást bejelentkezés nélkül is használhatod.</p></dialog>

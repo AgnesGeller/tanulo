@@ -1298,3 +1298,17 @@ to {
 #refreshButton{display:inline-flex;align-items:center;gap:6px;min-height:44px;transition:background-color .15s,color .15s,transform .1s}#refreshButton:hover:not(:disabled),#refreshButton:focus-visible{background:var(--forest);color:#fff}#refreshButton:focus-visible{outline:3px solid var(--gold);outline-offset:2px}#refreshButton:active:not(:disabled){transform:translateY(2px);background:#0d2b1c;color:#fff}#refreshButton.is-refreshing{background:var(--forest);color:#fff;opacity:1;cursor:progress}#refreshButton .refresh-icon{display:inline-block;font-size:1.25rem;line-height:1}.is-refreshing .refresh-icon{animation:refresh-spin .9s linear infinite}@keyframes refresh-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.is-refreshing .refresh-icon{animation:none}}
 
 .learn-list button>span{min-width:0;overflow-wrap:anywhere}
+
+.launch-view{max-width:640px;margin-inline:auto;padding-top:clamp(24px,6vw,48px)}
+.launch-view h1{font-size:clamp(1.7rem,6vw,2.5rem);margin-bottom:20px}
+.launch-actions,.launch-links{display:grid;gap:12px}
+.launch-view .btn,.launch-view .task-choice{min-height:54px}
+.launch-view .task-choices{grid-template-columns:1fr}
+.launch-actions .btn,.launch-links .btn{display:flex;align-items:center;justify-content:center}
+.launch-continue{border-top:1px solid #cbd4c8;margin-top:24px;padding-top:20px}
+.launch-continue h2{font-size:1.15rem;margin-bottom:12px}
+.launch-resume{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:58px;width:100%;padding:10px 12px;color:var(--forest);background:transparent;border:0;border-bottom:1px solid #cbd4c8;text-align:left}
+.launch-resume span{font-weight:700}
+.launch-resume small{color:var(--ink);overflow-wrap:anywhere}
+.launch-view [hidden]{display:none}
+@media(min-width:576px){.launch-actions{grid-template-columns:1fr 1fr}.launch-view .task-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}

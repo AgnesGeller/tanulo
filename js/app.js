@@ -1,11 +1,13 @@
-import { mountLearning } from './learning.js?v=1.4.18';
-import { practiceTaskFor } from './lessons.js?v=1.4.18';
-import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.18';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.18';
-import { mountMatching } from './matching.js?v=1.4.18';
+import { mountLearning } from './learning.js?v=1.4.19';
+import { practiceTaskFor } from './lessons.js?v=1.4.19';
+import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.19';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.19';
+import { mountMatching } from './matching.js?v=1.4.19';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.18';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.19';
 let learning;
+const views=['start','learn','tasks','home','cards','progress','office','more','results'];
+const taskLabels={recognition:'Növényfelismerés',gap:'Mondatkiegészítés',matching:'Összehúzós párosítás'};
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plantsById=new Map(CATALOG_PLANTS.map(plant=>[plant.id,plant]));
@@ -78,16 +80,31 @@ function setBusy(value) {
 }
 function showView(view) {
   if(view==='play')view='home';
-  if(view==='office'&&official?.profile?.role!=='office') { location.hash='#home'; return; }
-  if(view==='results'&&(!inLearningRound(round)||!round?.results?.length))view='learn';
+  if(view==='office'&&official?.profile?.role!=='office'){navigate('start');return;}
+  if(view==='results'&&(!inLearningRound(round)||!round?.results?.length))view='start';
   if(view==='home'&&!inLearningRound(round))round=null;
-  if(view==='learn'&&['#home','#play','#results'].includes(location.hash))history.replaceState(null,'','#learn');
+  const currentTab=['home','results'].includes(view)?'tasks':['cards','progress','office'].includes(view)?'more':view;
   activeView=view;
   if(view==='home')renderHome();
   document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==view);
-  document.querySelectorAll('.bottom-nav a').forEach(a=>{ const active=a.dataset.view===view; a.classList.toggle('active',active); if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.bottom-nav a').forEach(a=>{ const active=a.dataset.view===currentTab; a.classList.toggle('active',active); if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current'); });
+  if(view==='start')renderStart();
   if(view==='learn'){learning.setUser(official?.profile.id);learning.render();} if(view==='cards') renderCards(); if(view==='progress') renderProgress(); if(view==='office') loadOffice(); if(view==='home'){if(round?.current)renderQuestion();else startRound();} if(view==='results') renderResults();
   window.scrollTo({top:0,behavior:'instant'});
+}
+function resumableTask(){
+  const mode=official&&navigator.onLine?'paid':'practice';
+  return [round,...Object.values(savedRounds).reverse()]
+    .find(candidate=>candidate?.current&&candidate.mode===mode&&inLearningRound(candidate));
+}
+function renderStart(){
+  const lesson=learning.resumeTitle();
+  const task=resumableTask();
+  $('continuePanel').hidden=!lesson&&!task;
+  $('resumeLesson').hidden=!lesson;
+  $('resumeTask').hidden=!task;
+  $('resumeLessonTitle').textContent=lesson||'';
+  $('resumeTaskTitle').textContent=task?taskLabels[task.kind]:'';
 }
 function navigate(view) { if(location.hash===`#${view}`)showView(view); else location.hash=view; }
 function currentTotals() { return official?{correct:official.correct||0,rewards:official.balance||0}:practice; }
@@ -98,6 +115,7 @@ function renderHome() {
   $('sessionAction').textContent=hasSession()?'Kilépés':'Belépés';
   $('sessionLabel').textContent=official?official.profile.name+' · '+formatMoney(official.balance)+' elszámolásra vár':hasSession()?'Belépés ellenőrzése…':'Szabad gyakorlás';
   $('logoutButton').hidden=!hasSession();$('officeNav').hidden=official?.profile.role!=='office';
+  if(activeView==='start')renderStart();
   $('soundButton').setAttribute('aria-pressed',String(practice.sound));$('soundButton').querySelector('span').textContent=practice.sound?'Hang be':'Hang ki';
 }
 function careHTML(p) { if(p.facts)return `${p.description.map(line=>`<p>${esc(line)}</p>`).join('')}<dl class="plant-facts">${p.facts.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>`; return `<dl class="plant-facts"><div><dt>Fényigény</dt><dd>${esc(p.light)}</dd></div><div><dt>Vízigény</dt><dd>${esc(p.water)}</dd></div><div><dt>Várható méret</dt><dd>${esc(p.size)}</dd></div><div><dt>Virágzás</dt><dd>${esc(p.bloom)}</dd></div></dl><h3>Kertfenntartási teendő</h3><p>${esc(p.care)}</p><h3>Mire figyelj?</h3><p>${esc(p.health)}</p><p class="knowledge-quote">${esc(p.clue)}</p>`; }
@@ -321,7 +339,7 @@ function signOut() {
   $('officeMembers').replaceChildren();$('progressStats').replaceChildren();$('historyList').replaceChildren();
   discardPaidRounds();
   if(round?.mode==='paid'){round=null;persist();}
-  renderHome();navigate('home');
+  renderHome();navigate('start');
   toast('Kiléptél ezen az eszközön.');
   revocation.then(result=>{if(!result.revoked&&version===sessionVersion())toast('Kiléptél ezen az eszközön. A szerverkapcsolat most nem érhető el.');});
 }
@@ -397,10 +415,17 @@ function updateConnection(){if(!navigator.onLine){$('connection').hidden=false;$
 function setupEvents(){
   $('answerInput').addEventListener('input',()=>{if(round?.current&&!round.current.pending){round.current.draft=$('answerInput').value;persist();}});
   document.querySelectorAll('[data-task-kind]').forEach(button=>button.addEventListener('click',()=>chooseTask(button.dataset.taskKind)));
-  window.addEventListener('hashchange',()=>{const view=location.hash.slice(1);showView(['home','learn','cards','play','results','progress','office'].includes(view)?view:'home');});
+  window.addEventListener('hashchange',()=>{
+    const view=location.hash.slice(1);
+    if(view==='main')return;
+    showView(views.includes(view)||view==='play'?view:'start');
+  });
+  document.querySelectorAll('[data-lesson-library]').forEach(link=>link.addEventListener('click',()=>learning.openLibrary()));
+  $('resumeLesson').addEventListener('click',()=>{learning.resume();navigate('learn');});
+  $('resumeTask').addEventListener('click',()=>{const saved=resumableTask();if(saved)chooseTask(saved.kind);});
   document.addEventListener('click',event=>{const opener=event.target.closest('[data-open]');if(opener){if(opener.dataset.open==='toolsDialog')install();else{$(opener.dataset.open).showModal();if(opener.dataset.open==='loginDialog')updateLoginAvailability();}}const closer=event.target.closest('[data-close]');if(closer)closer.closest('dialog').close();const tile=event.target.closest('[data-plant]');if(tile)openPlant(tile.dataset.plant);const member=event.target.closest('[data-member]');if(member)openMember(member.dataset.member);});
   document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}));
-  $('taskRetry').addEventListener('click',async()=>{if(hasSession())await syncState();startRound();});$('cardsStartButton').addEventListener('click',()=>startRound());$('anotherRound').addEventListener('click',()=>{const guided=isGuided(round);round=null;persist();if(guided){learning.nextRound();navigate('learn');}else startRound();});$('answerForm').addEventListener('submit',submitAnswer);$('retryNetworkButton').addEventListener('click',submitAnswer);$('nextButton').addEventListener('click',nextQuestion);$('plantSearch').addEventListener('input',()=>{plantLimit=60;renderCards();});$('morePlants').addEventListener('click',()=>{plantLimit+=60;renderCards();});$('soundButton').addEventListener('click',async()=>{practice.sound=!practice.sound;persist();renderHome();if(practice.sound){await unlockAudio();playSuccess();}toast(practice.sound?'Hangjelzés bekapcsolva.':'Hangjelzés kikapcsolva.');});
+  $('taskRetry').addEventListener('click',async()=>{if(hasSession())await syncState();startRound();});$('cardsStartButton').addEventListener('click',()=>navigate('tasks'));$('anotherRound').addEventListener('click',()=>{const guided=isGuided(round);round=null;persist();if(guided){learning.nextRound();navigate('learn');}else startRound();});$('answerForm').addEventListener('submit',submitAnswer);$('retryNetworkButton').addEventListener('click',submitAnswer);$('nextButton').addEventListener('click',nextQuestion);$('plantSearch').addEventListener('input',()=>{plantLimit=60;renderCards();});$('morePlants').addEventListener('click',()=>{plantLimit+=60;renderCards();});$('soundButton').addEventListener('click',async()=>{practice.sound=!practice.sound;persist();renderHome();if(practice.sound){await unlockAudio();playSuccess();}toast(practice.sound?'Hangjelzés bekapcsolva.':'Hangjelzés kikapcsolva.');});
   for(const category of [...new Set(CATALOG_PLANTS.map(p=>p.category))].sort((a,b)=>a.localeCompare(b,'hu'))){
     $('plantCategory').add(new Option(category,category));
   }
@@ -422,17 +447,20 @@ async function init(){
   readSaved();refreshPracticeTasks();
   if(!hasSession()){discardPaidRounds();if(round?.mode==='paid')round=null;persist();}
   setupEvents();renderHome();updateConnection();
-  const initial=location.hash.slice(1);
+  const openingView=location.hash.slice(1);
+  const reopened=performance.getEntriesByType('navigation')[0]?.type==='reload';
+  const initial=reopened&&['learn','tasks','home','play','results'].includes(openingView)?'start':openingView;
+  if(initial!==openingView)history.replaceState(null,'','#start');
   $('taskBody').hidden=true;$('taskLoading').hidden=true;
   if(hasSession()){
     await syncState();
     if(round?.mode==='paid'&&round.userId!==official?.profile.id){round=null;persist();}
     if(round?.mode==='practice'&&official){round=null;persist();}
-    if(inLearningRound(round)&&round?.mode==='paid'&&round.current&&!round.current.closed&&official){
+    if(['home','play'].includes(initial)&&inLearningRound(round)&&round?.mode==='paid'&&round.current&&!round.current.closed&&official){
       try{const data=await rpc('begin_mixed',{kind:selectedKind});if(data.challenge){round.current=round.current.id===data.challenge.id?{...round.current,...data.challenge}:{...data.challenge};persist();}}catch(err){toast(err.message);}
     }
   }
-  showView(['home','learn','cards','progress','office','play','results'].includes(initial)?initial:'learn');
+  showView(views.includes(initial)||initial==='play'?initial:'start');
   if('serviceWorker' in navigator){try{swRegistration=await navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'});let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!reloadOnControllerChange)return;reloading=true;location.reload();});swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)toast('Új verzió érhető el. A Frissítés gombbal betöltheted.');});});}catch{toast('Az offline használat most nem kapcsolható be. Internetkapcsolattal továbbra is tanulhatsz.');}}
 }
 init();

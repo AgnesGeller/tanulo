@@ -1,4 +1,4 @@
-import { LESSONS } from './lessons.js?v=1.4.18';
+import { LESSONS } from './lessons.js?v=1.4.19';
 import { isCorrect, shuffle, normalizeAnswer } from './domain.js';
 const intervals=[1,3,7,14,30];
 const lessonsById=new Map(LESSONS.map(lesson=>[lesson.id,lesson]));
@@ -81,14 +81,36 @@ export function mountLearning(root,{onSuccess=()=>{},onTasks=()=>{},onError=()=>
   let userKey=null,group='basics',lessonSearch='',lessonLimit=60,data={records:{},current:null};
   function save(){try{localStorage.setItem(userKey,JSON.stringify(data));}catch{onError('A tanulási haladás most nem menthető ezen a készüléken.');}}
   function setUser(user){const key='tanulo-lessons-v1:'+(user||'guest');if(key===userKey)return;userKey=key;data={records:{},current:null};try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored?.records&&typeof stored.records==='object'&&!Array.isArray(stored.records))for(const l of LESSONS){const r=stored.records[l.id];if(r&&Number.isFinite(r.due)&&Number.isFinite(r.completed)&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<intervals.length)data.records[l.id]=r;}if(validLesson(stored?.current)&&(stored.current.queue.length||data.records[stored.current.id]))data.current=stored.current;if(validLesson(stored?.suspended))data.suspended=stored.suspended;if(validLearningRound(stored?.plan))data.plan=stored.plan;}catch{onError('A korábbi tanulás nem olvasható. A leckéket újra elindíthatod.');}data.plan??=newLearningRound(data.records);render();}
-  function start(id){data.current=data.suspended?.id===id?data.suspended:newLesson(id);delete data.suspended;save();render();root.scrollIntoView({block:'start'});}
+  function resumableLesson(){
+    if(data.current?.queue.length)return data.current;
+    if(data.suspended?.queue.length)return data.suspended;
+  }
+  function resumeTitle(){return lessonFor(resumableLesson()?.id)?.title;}
+  function resume(){
+    const saved=resumableLesson();
+    if(!saved)return;
+    data.current=saved;delete data.suspended;save();render();
+  }
+  function openLibrary(){
+    if(data.current?.queue.length)data.suspended=data.current;
+    data.current=null;save();render();
+  }
+  function start(id){
+    const previous=resumableLesson();
+    if(previous?.id===id)resume();
+    else{
+      if(data.current?.queue.length)data.suspended=data.current;
+      data.current=newLesson(id);save();render();
+    }
+    root.scrollIntoView({block:'start'});
+  }
   function visibleLessons(){const term=normalizeAnswer(lessonSearch);return LESSONS.filter(l=>l.group===group&&(group!=='plants'||normalizeAnswer(l.search||l.title).includes(term)));}
   function lessonRows(){return visibleLessons().slice(0,lessonLimit).map(l=>`<button data-start="${l.id}"><span>${escape(l.title)}</span><small>${!data.records[l.id]?'Megtanulom →':data.records[l.id].due<=Date.now()?'Ideje ismételni ↻':'Átismétlem ✓'}</small></button>`).join('')||'<p class="small-note">Nincs ilyen növény a tanulható leckék között.</p>';}
   function updateList(){root.querySelector('.learn-list').innerHTML=lessonRows();root.querySelector('[data-more-lessons]').hidden=visibleLessons().length<=lessonLimit;}
   function render(){
     const state=data.current,lesson=lessonFor(state?.id);
     if(!lesson){const next=recommendedLesson(data.records,group),groupItems=LESSONS.filter(l=>l.group===group),completed=groupItems.filter(l=>data.records[l.id]).length;
-      root.innerHTML=`<p class="eyebrow">KIS LÉPÉSEK, HASZNÁLHATÓ TUDÁS</p><h1>Tanulás</h1><p>Válassz leckét, vagy indulj el a 10 növényből és 2 kerti alapleckéből álló körön.</p><a class="btn btn-outline-forest mb-3" href="#home">Feladatokhoz →</a>${planPanel()}<div class="learn-tabs" role="group" aria-label="Tananyag"><button class="btn btn-outline-forest" data-group="basics" aria-pressed="${group==='basics'}">Kerti alapok</button><button class="btn btn-outline-forest" data-group="plants" aria-pressed="${group==='plants'}">Növényismeret</button></div>${group==='plants'?`<label class="form-label" for="lessonSearch">Tanulható növény keresése</label><input id="lessonSearch" class="form-control mb-3" type="search" maxlength="120" value="${escape(lessonSearch)}" placeholder="Magyar vagy latin név">`:''}<div class="learn-recommend">${data.suspended?'<button class="btn btn-outline-forest mb-3" data-resume>Félbehagyott lecke folytatása →</button>':''}<span>${groupItems.length} ${group==='plants'?'tanulható növény':'kerti alaplecke'} · ${completed} / ${groupItems.length} befejezve</span><h2>${escape(next.title)}</h2><button class="btn btn-start" data-start="${next.id}">${data.records[next.id]?'Átismétlem':'Kezdjük el'} →</button></div><p class="small-note">Itt korlátlanul próbálkozhatsz. Céges jutalom a külön feladatokért jár. A tanulási haladás ezen a készüléken, belépve a saját nevedhez mentődik.</p><div class="learn-list">${lessonRows()}</div><button class="btn btn-outline-forest mt-3" data-more-lessons ${visibleLessons().length<=lessonLimit?'hidden':''}>További növények →</button>`;
+      root.innerHTML=`<p class="eyebrow">KIS LÉPÉSEK, HASZNÁLHATÓ TUDÁS</p><h1>Tanulás</h1><p>Válassz leckét, vagy indulj el a 10 növényből és 2 kerti alapleckéből álló körön.</p><a class="btn btn-outline-forest mb-3" href="#tasks">Feladatokhoz →</a>${planPanel()}<div class="learn-tabs" role="group" aria-label="Tananyag"><button class="btn btn-outline-forest" data-group="basics" aria-pressed="${group==='basics'}">Kerti alapok</button><button class="btn btn-outline-forest" data-group="plants" aria-pressed="${group==='plants'}">Növényismeret</button></div>${group==='plants'?`<label class="form-label" for="lessonSearch">Tanulható növény keresése</label><input id="lessonSearch" class="form-control mb-3" type="search" maxlength="120" value="${escape(lessonSearch)}" placeholder="Magyar vagy latin név">`:''}<div class="learn-recommend">${data.suspended?'<button class="btn btn-outline-forest mb-3" data-resume>Félbehagyott lecke folytatása →</button>':''}<span>${groupItems.length} ${group==='plants'?'tanulható növény':'kerti alaplecke'} · ${completed} / ${groupItems.length} befejezve</span><h2>${escape(next.title)}</h2><button class="btn btn-start" data-start="${next.id}">${data.records[next.id]?'Átismétlem':'Kezdjük el'} →</button></div><p class="small-note">Itt korlátlanul próbálkozhatsz. Céges jutalom a külön feladatokért jár. A tanulási haladás ezen a készüléken, belépve a saját nevedhez mentődik.</p><div class="learn-list">${lessonRows()}</div><button class="btn btn-outline-forest mt-3" data-more-lessons ${visibleLessons().length<=lessonLimit?'hidden':''}>További növények →</button>`;
       return;
     }
     if(!state.queue.length){root.innerHTML=`<p class="eyebrow">SZÉP MUNKA!</p><h1>${escape(lesson.title)}</h1><p>Végigértél a leckén, és segítség nélkül is felidézted a válaszokat.</p><p>Következő ajánlott ismétlés: ${new Date(data.records[state.id].due).toLocaleDateString('hu-HU')} Később is visszatérhetsz a leckéhez.</p><button class="btn btn-start" data-plan-next>${readyForReview()?'Feladatok indítása':data.plan.tasksFinished?'Következő tanulási kör':'Következő lecke'} →</button><button class="btn btn-outline-forest mt-3" data-catalog>Leckék áttekintése</button>`;return;}
@@ -101,14 +123,14 @@ export function mountLearning(root,{onSuccess=()=>{},onTasks=()=>{},onError=()=>
   root.addEventListener('input',event=>{if(event.target.id==='lessonSearch'){lessonSearch=event.target.value;lessonLimit=60;updateList();return;}if(event.target.id==='learnInput'&&data.current){data.current.draft=event.target.value;save();}});
   root.addEventListener('submit',event=>{event.preventDefault();if(event.target.id!=='learnAnswer')return;const state=data.current,value=event.submitter?.name==='choice'?event.submitter.value:root.querySelector('#learnInput')?.value;if(answerLesson(state,value)===true)onSuccess();save();render();});
   root.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-resume')&&data.suspended){data.current=data.suspended;delete data.suspended;save();render();}
+    if(b.hasAttribute('data-resume'))resume();
     else if(b.dataset.start)start(b.dataset.start);
     else if(b.dataset.group){group=b.dataset.group;lessonSearch='';lessonLimit=60;render();}
     else if(b.hasAttribute('data-more-lessons')){lessonLimit+=60;updateList();}
-    else if(b.hasAttribute('data-catalog')){if(data.current?.queue.length){data.suspended=data.current;}data.current=null;save();render();}
+    else if(b.hasAttribute('data-catalog'))openLibrary();
     else if(b.hasAttribute('data-plan-next'))startNext();
     else if(b.hasAttribute('data-hint')){data.current.helped=true;save();render();}
     else if(b.hasAttribute('data-next')){const state=data.current;if(advanceLesson(state)&&!state.queue.length)markFinished(state);save();render();}
   });
-  return {setUser,render,start,taskKey,plantIds,readyForReview,finishTasks,nextRound};
+  return {setUser,render,start,resume,resumeTitle,openLibrary,taskKey,plantIds,readyForReview,finishTasks,nextRound};
 }
