@@ -1312,3 +1312,8 @@ to {
 .launch-resume small{color:var(--ink);overflow-wrap:anywhere}
 .launch-view [hidden]{display:none}
 @media(min-width:576px){.launch-actions{grid-template-columns:1fr 1fr}.launch-view .task-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.scroll-marker{height:1px}
+.plant-section-title{grid-column:1/-1;margin:24px 0 6px;padding:4px 0;font-size:1.2rem;color:var(--forest)}
+.learn-list .plant-section-title{padding-inline:4px}
+.lesson-latin{display:block;color:var(--ink);font-size:.875rem}

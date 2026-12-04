@@ -60,7 +60,7 @@ test('külön felhasználók és vendég félbehagyott leckéi elkülönülnek',
     const app=mountLearning(root);app.setUser('one');app.start('photosynthesis');
     app.setUser('two');assert.ok(root.innerHTML.includes('<h1>Tanulás</h1>'));app.start('greenhouse');
     app.setUser('one');assert.ok(root.innerHTML.includes('A növény a fény energiájával'));assert.ok(!root.innerHTML.includes('A légköri üvegházhatás'));
-    app.setUser(null);assert.ok(root.innerHTML.includes('0 / '+LESSONS.filter(l=>l.group==='basics').length+' befejezve'));
+    app.setUser(null);assert.ok(root.innerHTML.includes('0 / '+CATALOG_PLANTS.length+' befejezve'));
     assert.equal(JSON.parse(values.get('tanulo-lessons-v1:one')).current.id,'photosynthesis');
     assert.equal(JSON.parse(values.get('tanulo-lessons-v1:two')).current.id,'greenhouse');
   }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}

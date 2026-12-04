@@ -1,5 +1,5 @@
-import { IMPORTED_PLANTS } from './plant-catalog.js?v=1.4.21';
-import { ILLUSTRATED_PLANTS } from './plant-illustrations.js?v=1.4.21';
+import { IMPORTED_PLANTS } from './plant-catalog.js?v=1.4.22';
+import { ILLUSTRATED_PLANTS } from './plant-illustrations.js?v=1.4.22';
 const ORIGINAL_PLANTS = [
   { id:'pyracantha', name:'Tűztövis', latin:'Pyracantha coccinea', aliases:['tűztövis','közönséges tűztövis'], category:'Cserje', light:'Nap / félárnyék', water:'Mérsékelt', size:'2–3 m', bloom:'Május–június', care:'Sűrű, tövises ágrendszerű cserje. Alakításkor óvd a virágzó és termést hozó részeket; használj erős kesztyűt.', health:'Levél- és hajtáselváltozásnál vizsgáld meg a növényt, és jelezd a csoportvezetőnek.', clue:'Ősszel élénk színű termésekkel díszítő, tövises cserje.', task:'Metszés és alakítás' },
   { id:'taxus', name:'Tiszafa', latin:'Taxus baccata', aliases:['tiszafa','közönséges tiszafa'], category:'Örökzöld', light:'Nap / félárnyék / árnyék', water:'Mérsékelt', size:'Alapfaj: 15–20 m', bloom:'Március–április', care:'Jól alakítható örökzöld. A metszési hulladékot gondosan gyűjtsd össze; a növény mérgező részeket tartalmaz.', health:'Legyengült növényen pajzstetvek és atkák is megjelenhetnek.', clue:'Lapos tűlevelei között piros magköpenyek jelenhetnek meg.', task:'Sövénynyírás' },
@@ -31,3 +31,45 @@ function withIllustration(plant) {
 }
 export const CATALOG_PLANTS = combinePlants(IMPORTED_PLANTS.map(withIllustration));
 export const PLANTS = combinePlants(IMPORTED_PLANTS.filter(plant=>plant.gap));
+
+const categoryLabels=new Map([
+  ['Örökzöld','Örökzöldek'],['Évelő','Évelők'],['Évelő növények','Évelők'],
+  ['Cserje','Díszcserjék'],['Sövénycserje','Díszcserjék'],['Félcserje','Díszcserjék'],
+  ['Kúszónövény','Kúszónövények'],['Örökzöld fenyő- és tujafélék','Fenyők és tuják']
+]);
+const huNames=new Intl.Collator('hu');
+const groupPriority=['Örökzöldek','Évelők','Bambuszok','Díszcserjék','Díszfák','Kúszónövények','Fenyők és tuják'];
+function groupRank(name){
+  const rank=groupPriority.indexOf(name);
+  return rank===-1?groupPriority.length:rank;
+}
+
+const plantBrowseEntries=new Map(CATALOG_PLANTS.map(plant=>{
+  const main=categoryLabels.get(plant.category)||plant.category||'Egyéb növények';
+  const evergreen=plant.id==='hedera'||main==='Örökzöldek'||main==='Fenyők és tuják'||
+    plant.facts?.some(fact=>fact.label==='Téli lombtartás'&&fact.value.toLocaleLowerCase('hu')==='örökzöld');
+  const categories=evergreen&&main!=='Örökzöldek'?['Örökzöldek',main]:[main];
+  return [plant.id,{plant,section:categories[0],categories}];
+}));
+const sortedPlants=[...plantBrowseEntries.values()].sort((a,b)=>
+  groupRank(a.section)-groupRank(b.section)||huNames.compare(a.section,b.section)||
+  huNames.compare(a.plant.name,b.plant.name)||huNames.compare(a.plant.latin,b.plant.latin));
+export const PLANT_GROUPS=[...new Set(sortedPlants.flatMap(entry=>entry.categories))].sort((a,b)=>
+  groupRank(a)-groupRank(b)||huNames.compare(a,b));
+
+export function browsePlants(group){
+  return group?sortedPlants.filter(entry=>entry.categories.includes(group)):sortedPlants;
+}
+
+export function observePlantScroll(sentinel,append){
+  if(!sentinel)return ()=>{};
+  if(typeof IntersectionObserver!=='function'){
+    append(Infinity);
+    return ()=>{};
+  }
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting))append();
+  },{rootMargin:'320px 0px'});
+  observer.observe(sentinel);
+  return ()=>observer.disconnect();
+}
