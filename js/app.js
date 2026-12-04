@@ -1,10 +1,10 @@
-import { mountLearning } from './learning.js?v=1.4.17';
-import { practiceTaskFor } from './lessons.js?v=1.4.17';
-import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.17';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.17';
-import { mountMatching } from './matching.js?v=1.4.17';
+import { mountLearning } from './learning.js?v=1.4.18';
+import { practiceTaskFor } from './lessons.js?v=1.4.18';
+import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.18';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.18';
+import { mountMatching } from './matching.js?v=1.4.18';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.17';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.18';
 let learning;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
