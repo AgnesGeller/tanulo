@@ -1,4 +1,4 @@
-import { PLANTS } from './plants.js?v=1.4.19';
+import { PLANTS } from './plants.js?v=1.4.20';
 import { isCorrect, normalizeAnswer } from './domain.js';
 
 // Saját magyar feladatok. A források a docs/tananyag-forrasok.md fájlban vannak.

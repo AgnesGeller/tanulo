@@ -1,10 +1,10 @@
-import { mountLearning } from './learning.js?v=1.4.19';
-import { practiceTaskFor } from './lessons.js?v=1.4.19';
-import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.19';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.19';
-import { mountMatching } from './matching.js?v=1.4.19';
+import { mountLearning } from './learning.js?v=1.4.20';
+import { practiceTaskFor } from './lessons.js?v=1.4.20';
+import { PLANTS, CATALOG_PLANTS } from './plants.js?v=1.4.20';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.20';
+import { mountMatching } from './matching.js?v=1.4.20';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.19';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.20';
 let learning;
 const views=['start','learn','tasks','home','cards','progress','office','more','results'];
 const taskLabels={recognition:'Növényfelismerés',gap:'Mondatkiegészítés',matching:'Összehúzós párosítás'};
