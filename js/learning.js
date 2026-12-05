@@ -1,5 +1,5 @@
-import { LESSONS } from './lessons.js?v=1.4.25';
-import { browsePlants, PLANT_GROUPS, observePlantScroll } from './plants.js?v=1.4.25';
+import { LESSONS } from './lessons.js?v=1.4.26';
+import { browsePlants, PLANT_GROUPS, observePlantScroll } from './plants.js?v=1.4.26';
 import { isCorrect, shuffle, normalizeAnswer } from './domain.js';
 const intervals=[1,3,7,14,30];
 const lessonsById=new Map(LESSONS.map(lesson=>[lesson.id,lesson]));
