@@ -1,7 +1,7 @@
 import { isCorrect, normalizeAnswer } from './domain.js';
-import { CATALOG_PLANTS, PLANTS } from './plants.js?v=1.4.30';
-import { taskFor } from './tasks.js?v=1.4.30';
-import { GARDEN_LESSONS } from './garden-lessons.js?v=1.4.30';
+import { CATALOG_PLANTS, PLANTS } from './plants.js?v=1.4.31';
+import { taskFor } from './tasks.js?v=1.4.31';
+import { GARDEN_LESSONS } from './garden-lessons.js?v=1.4.31';
 
 const read=(title,...lines)=>({type:'read',title,lines});
 const question=(prompt,answers,explanation,options)=>({type:options?'choice':'text',prompt,answers,explanation,options});

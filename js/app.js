@@ -1,10 +1,10 @@
-import { mountLearning } from './learning.js?v=1.4.30';
-import { practiceTaskFor } from './lessons.js?v=1.4.30';
-import { PLANTS, CATALOG_PLANTS, browsePlants, PLANT_GROUPS, observePlantScroll } from './plants.js?v=1.4.30';
-import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.30';
-import { mountMatching } from './matching.js?v=1.4.30';
+import { mountLearning } from './learning.js?v=1.4.31';
+import { practiceTaskFor } from './lessons.js?v=1.4.31';
+import { PLANTS, CATALOG_PLANTS, browsePlants, PLANT_GROUPS, observePlantScroll } from './plants.js?v=1.4.31';
+import { TASK_KINDS, taskFor, taskAnswer, checkTask, usableTask, hasTextAnswer } from './tasks.js?v=1.4.31';
+import { mountMatching } from './matching.js?v=1.4.31';
 import { REWARDS, MAX_ATTEMPTS, normalizeAnswer, shuffle, formatMoney, levelFor, rewardAt } from './domain.js';
-import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.30';
+import { LOGIN_NAMES, hasSession, sessionVersion, loginReady, login, logout, rpc } from './api.js?v=1.4.31';
 let learning;
 const views=['start','learn','tasks','home','cards','progress','office','more','results'];
 const taskLabels={recognition:'Növényfelismerés',gap:'Mondatkiegészítés',matching:'Összehúzós párosítás'};
