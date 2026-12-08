@@ -14,6 +14,7 @@ export const ILLUSTRATED_PLANTS = new Set([
   "ng-7e1fe0d438794018",
   "ng-86d3152e19b35771",
   "ng-872a213da61570d5",
+  "ng-8a459925f2ed3b3c",
   "ng-945a2d9e1d63a43c",
   "ng-986125690f58cb3e",
   "ng-a4b034fc153f8908",
