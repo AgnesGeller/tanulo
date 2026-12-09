@@ -64544,5 +64544,1005 @@ export const IMPORTED_PLANTS = [
     "clue": "Fényigény: Félárnyékba. · Vízigény: Közepesen vízigényes. · Várható magasság: 2-3 m.",
     "catalogEntry": true,
     "thumbnail": "assets/catalog/ng-a1ad6e69a547fa66-thumb.webp"
+  },
+  {
+    "id": "ng-b8882bd26434adc4",
+    "name": "Lepényfa",
+    "latin": "Gleditsia triacanthos 'Sunburst'",
+    "aliases": [
+      "Lepényfa"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-b8882bd26434adc4-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Szárazságtűrő"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "6-8 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "4-6 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "5a"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Virágszín",
+        "value": "Sárga"
+      },
+      {
+        "label": "Virágzási idő",
+        "value": "Tavasz"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Sárga"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Igen"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Árnyékadó fa"
+      }
+    ],
+    "description": [
+      "Napos helyre való. Szárazságtűrő.",
+      "Várható kifejlett magassága 6-8 m. Szélessége 4-6 m.",
+      "Lombtartása lombhullató. Lombszíne sárga. Virágszíne sárga. Virágzási időszaka tavasz."
+    ],
+    "light": "Napra",
+    "water": "Szárazságtűrő",
+    "size": "6-8 m",
+    "bloom": "Tavasz",
+    "care": "Fényigény: Napra. Vízigény: Szárazságtűrő. Várható magasság: 6-8 m. Szélesség: 4-6 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 5a. Téli lombtartás: Lombhullató. Virágszín: Sárga. Virágzási idő: Tavasz. Lombszín: Sárga. Tavaszi lombszín: Igen. Különleges őszi lombszín: Nem. Illatos: Nem. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Árnyékadó fa.",
+    "health": "",
+    "clue": "Fényigény: Napra. · Vízigény: Szárazságtűrő. · Várható magasság: 6-8 m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-b8882bd26434adc4-thumb.webp"
+  },
+  {
+    "id": "ng-2c7c7bba0034e42e",
+    "name": "Oszlopos arany szil",
+    "latin": "Ulmus hollandica 'Wredei'",
+    "aliases": [
+      "Oszlopos arany szil"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-2c7c7bba0034e42e-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra vagy félárnyékba"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Közepesen vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "3-4 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "1.5-2 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "5a"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Szoliter"
+      }
+    ],
+    "description": [
+      "Napos és félárnyékos helyre is ültethető. Vízigénye közepes.",
+      "Várható kifejlett magassága 3-4 m. Szélessége 1.5-2 m.",
+      "Lombtartása lombhullató. Lombszíne zöld."
+    ],
+    "light": "Napra vagy félárnyékba",
+    "water": "Közepesen vízigényes",
+    "size": "3-4 m",
+    "bloom": "",
+    "care": "Fényigény: Napra vagy félárnyékba. Vízigény: Közepesen vízigényes. Várható magasság: 3-4 m. Szélesség: 1.5-2 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 5a. Téli lombtartás: Lombhullató. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Nem. Illatos: Nem. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Szoliter.",
+    "health": "",
+    "clue": "Fényigény: Napra vagy félárnyékba. · Vízigény: Közepesen vízigényes. · Várható magasság: 3-4 m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-2c7c7bba0034e42e-thumb.webp"
+  },
+  {
+    "id": "ng-badad7a425a4288b",
+    "name": "Ámbrafa",
+    "latin": "Liquidambar styraciflua 'Stella'",
+    "aliases": [
+      "Ámbrafa"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-badad7a425a4288b-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Közepesen vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "6-8 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "3-4 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "6a"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Igen"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Árnyékadó fa"
+      }
+    ],
+    "description": [
+      "Napos helyre való. Vízigénye közepes.",
+      "Várható kifejlett magassága 6-8 m. Szélessége 3-4 m.",
+      "Lombtartása lombhullató. Lombszíne zöld."
+    ],
+    "light": "Napra",
+    "water": "Közepesen vízigényes",
+    "size": "6-8 m",
+    "bloom": "",
+    "care": "Fényigény: Napra. Vízigény: Közepesen vízigényes. Várható magasság: 6-8 m. Szélesség: 3-4 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 6a. Téli lombtartás: Lombhullató. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Igen. Illatos: Nem. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Árnyékadó fa.",
+    "health": "",
+    "clue": "Fényigény: Napra. · Vízigény: Közepesen vízigényes. · Várható magasság: 6-8 m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-badad7a425a4288b-thumb.webp"
+  },
+  {
+    "id": "ng-5e289cc5bf7d818b",
+    "name": "Őszi narancssz. gyertyán",
+    "latin": "Carpinus betulus 'Orange Retz'",
+    "aliases": [
+      "Őszi narancssz. gyertyán"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-5e289cc5bf7d818b-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra vagy félárnyékba"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Közepesen vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "6-8 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "4-6 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "5a"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Igen"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Árnyékadó fa"
+      }
+    ],
+    "description": [
+      "Napos és félárnyékos helyre is ültethető. Vízigénye közepes.",
+      "Várható kifejlett magassága 6-8 m. Szélessége 4-6 m.",
+      "Lombtartása lombhullató. Lombszíne zöld."
+    ],
+    "light": "Napra vagy félárnyékba",
+    "water": "Közepesen vízigényes",
+    "size": "6-8 m",
+    "bloom": "",
+    "care": "Fényigény: Napra vagy félárnyékba. Vízigény: Közepesen vízigényes. Várható magasság: 6-8 m. Szélesség: 4-6 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 5a. Téli lombtartás: Lombhullató. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Igen. Illatos: Nem. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Árnyékadó fa.",
+    "health": "",
+    "clue": "Fényigény: Napra vagy félárnyékba. · Vízigény: Közepesen vízigényes. · Várható magasság: 6-8 m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-5e289cc5bf7d818b-thumb.webp"
+  },
+  {
+    "id": "ng-8a44871157c36f5d",
+    "name": "Mezei juhar",
+    "latin": "Acer campestre",
+    "aliases": [
+      "Mezei juhar"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-8a44871157c36f5d-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Szárazságtűrő"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "8+ m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "6-8 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "4"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Virágszín",
+        "value": "Sárga"
+      },
+      {
+        "label": "Virágzási idő",
+        "value": "Kora tavasz"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Mésztűrő"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Árnyékadó fa"
+      }
+    ],
+    "description": [
+      "Napos helyre való. Szárazságtűrő.",
+      "Várható kifejlett magassága 8+ m. Szélessége 6-8 m.",
+      "Lombtartása lombhullató. Lombszíne zöld. Virágszíne sárga. Virágzási időszaka kora tavasz."
+    ],
+    "light": "Napra",
+    "water": "Szárazságtűrő",
+    "size": "8+ m",
+    "bloom": "Kora tavasz",
+    "care": "Fényigény: Napra. Vízigény: Szárazságtűrő. Várható magasság: 8+ m. Szélesség: 6-8 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 4. Téli lombtartás: Lombhullató. Virágszín: Sárga. Virágzási idő: Kora tavasz. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Nem. Illatos: Nem. Talajigény (pH): Mésztűrő. Elsődleges felhasználás: Árnyékadó fa.",
+    "health": "",
+    "clue": "Fényigény: Napra. · Vízigény: Szárazságtűrő. · Várható magasság: 8+ m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-8a44871157c36f5d-thumb.webp"
+  },
+  {
+    "id": "ng-bc8cb41aa021e600",
+    "name": "Szürke juhar",
+    "latin": "Acer griseum",
+    "aliases": [
+      "Szürke juhar"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-bc8cb41aa021e600-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Közepesen vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "6-8 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "4-6 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "6b"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Virágszín",
+        "value": "Sárga"
+      },
+      {
+        "label": "Virágzási idő",
+        "value": "Kora tavasz"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Árnyékadó fa"
+      }
+    ],
+    "description": [
+      "Napos helyre való. Vízigénye közepes.",
+      "Várható kifejlett magassága 6-8 m. Szélessége 4-6 m.",
+      "Lombtartása lombhullató. Lombszíne zöld. Virágszíne sárga. Virágzási időszaka kora tavasz."
+    ],
+    "light": "Napra",
+    "water": "Közepesen vízigényes",
+    "size": "6-8 m",
+    "bloom": "Kora tavasz",
+    "care": "Fényigény: Napra. Vízigény: Közepesen vízigényes. Várható magasság: 6-8 m. Szélesség: 4-6 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 6b. Téli lombtartás: Lombhullató. Virágszín: Sárga. Virágzási idő: Kora tavasz. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Nem. Illatos: Nem. Talajigény (pH): Savanyú talajt igényel. Elsődleges felhasználás: Árnyékadó fa.",
+    "health": "",
+    "clue": "Fényigény: Napra. · Vízigény: Közepesen vízigényes. · Várható magasság: 6-8 m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-bc8cb41aa021e600-thumb.webp"
+  },
+  {
+    "id": "ng-38b0ae63c7b0c85d",
+    "name": "Higan díszcseresznye",
+    "latin": "Prunus subhirtella 'Autumnalis Rosea'",
+    "aliases": [
+      "Higan díszcseresznye"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-38b0ae63c7b0c85d-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Közepesen vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "4-6 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "2-3 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "5"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Virágszín",
+        "value": "Rózsaszín"
+      },
+      {
+        "label": "Virágzási idő",
+        "value": "Tavasz"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Igen"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Virágzó díszfa"
+      }
+    ],
+    "description": [
+      "Napos helyre való. Vízigénye közepes.",
+      "Várható kifejlett magassága 4-6 m. Szélessége 2-3 m.",
+      "Lombtartása lombhullató. Lombszíne zöld. Virágszíne rózsaszín. Virágzási időszaka tavasz."
+    ],
+    "light": "Napra",
+    "water": "Közepesen vízigényes",
+    "size": "4-6 m",
+    "bloom": "Tavasz",
+    "care": "Fényigény: Napra. Vízigény: Közepesen vízigényes. Várható magasság: 4-6 m. Szélesség: 2-3 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 5. Téli lombtartás: Lombhullató. Virágszín: Rózsaszín. Virágzási idő: Tavasz. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Igen. Illatos: Nem. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Virágzó díszfa.",
+    "health": "",
+    "clue": "Fényigény: Napra. · Vízigény: Közepesen vízigényes. · Várható magasság: 4-6 m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-38b0ae63c7b0c85d-thumb.webp"
+  },
+  {
+    "id": "ng-c0e768e879b077be",
+    "name": "Hibridhárs",
+    "latin": "Tilia hybrida 'Argentea' (Americana)",
+    "aliases": [
+      "Hibridhárs"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-c0e768e879b077be-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Közepesen vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "8+ m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "8+ m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "5a"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Virágszín",
+        "value": "Sárga"
+      },
+      {
+        "label": "Virágzási idő",
+        "value": "Tavasz"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Illatos",
+        "value": "Igen"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Szoliter"
+      }
+    ],
+    "description": [
+      "Napos helyre való. Vízigénye közepes.",
+      "Várható kifejlett magassága 8+ m. Szélessége 8+ m.",
+      "Lombtartása lombhullató. Lombszíne zöld. Virágszíne sárga. Virágzási időszaka tavasz."
+    ],
+    "light": "Napra",
+    "water": "Közepesen vízigényes",
+    "size": "8+ m",
+    "bloom": "Tavasz",
+    "care": "Fényigény: Napra. Vízigény: Közepesen vízigényes. Várható magasság: 8+ m. Szélesség: 8+ m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 5a. Téli lombtartás: Lombhullató. Virágszín: Sárga. Virágzási idő: Tavasz. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Nem. Illatos: Igen. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Szoliter.",
+    "health": "",
+    "clue": "Fényigény: Napra. · Vízigény: Közepesen vízigényes. · Várható magasság: 8+ m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-c0e768e879b077be-thumb.webp"
+  },
+  {
+    "id": "ng-3994699fb46a92a8",
+    "name": "Csüngő díszcseresznye",
+    "latin": "Prunus serrulata 'Snow Fountain'",
+    "aliases": [
+      "Csüngő díszcseresznye"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-3994699fb46a92a8-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Közepesen vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "3-4 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "2-3 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "5b"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Virágszín",
+        "value": "Fehér"
+      },
+      {
+        "label": "Virágzási idő",
+        "value": "Tavasz"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Igen"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Virágzó díszfa"
+      }
+    ],
+    "description": [
+      "Napos helyre való. Vízigénye közepes.",
+      "Várható kifejlett magassága 3-4 m. Szélessége 2-3 m.",
+      "Lombtartása lombhullató. Lombszíne zöld. Virágszíne fehér. Virágzási időszaka tavasz."
+    ],
+    "light": "Napra",
+    "water": "Közepesen vízigényes",
+    "size": "3-4 m",
+    "bloom": "Tavasz",
+    "care": "Fényigény: Napra. Vízigény: Közepesen vízigényes. Várható magasság: 3-4 m. Szélesség: 2-3 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 5b. Téli lombtartás: Lombhullató. Virágszín: Fehér. Virágzási idő: Tavasz. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Igen. Illatos: Nem. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Virágzó díszfa.",
+    "health": "",
+    "clue": "Fényigény: Napra. · Vízigény: Közepesen vízigényes. · Várható magasság: 3-4 m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-3994699fb46a92a8-thumb.webp"
+  },
+  {
+    "id": "ng-d5d6eac34b756012",
+    "name": "Paratölgy",
+    "latin": "Quercus suber",
+    "aliases": [
+      "Paratölgy"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-d5d6eac34b756012-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra vagy félárnyékba"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Szárazságtűrő"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "8+ m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "8+ m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban nem mindenhol télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "7b"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Örökzöld"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Árnyékadó fa"
+      }
+    ],
+    "description": [
+      "Napos és félárnyékos helyre is ültethető. Szárazságtűrő.",
+      "Várható kifejlett magassága 8+ m. Szélessége 8+ m.",
+      "Lombtartása örökzöld. Lombszíne zöld."
+    ],
+    "light": "Napra vagy félárnyékba",
+    "water": "Szárazságtűrő",
+    "size": "8+ m",
+    "bloom": "",
+    "care": "Fényigény: Napra vagy félárnyékba. Vízigény: Szárazságtűrő. Várható magasság: 8+ m. Szélesség: 8+ m. Télállóság: Hazánkban nem mindenhol télálló. USDA télállósági zóna: 7b. Téli lombtartás: Örökzöld. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Nem. Illatos: Nem. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Árnyékadó fa.",
+    "health": "",
+    "clue": "Fényigény: Napra vagy félárnyékba. · Vízigény: Szárazságtűrő. · Várható magasság: 8+ m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-d5d6eac34b756012-thumb.webp"
+  },
+  {
+    "id": "ng-94bd664b513a7015",
+    "name": "Ezüst hárs",
+    "latin": "Tilia tomentosa",
+    "aliases": [
+      "Ezüst hárs"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-94bd664b513a7015-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Szárazságtűrő"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "8+ m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "8+ m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "5a"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Virágszín",
+        "value": "Sárga"
+      },
+      {
+        "label": "Virágzási idő",
+        "value": "Tavasz"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Ezüstös"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Illatos",
+        "value": "Igen"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Szoliter"
+      }
+    ],
+    "description": [
+      "Napos helyre való. Szárazságtűrő.",
+      "Várható kifejlett magassága 8+ m. Szélessége 8+ m.",
+      "Lombtartása lombhullató. Lombszíne ezüstös. Virágszíne sárga. Virágzási időszaka tavasz."
+    ],
+    "light": "Napra",
+    "water": "Szárazságtűrő",
+    "size": "8+ m",
+    "bloom": "Tavasz",
+    "care": "Fényigény: Napra. Vízigény: Szárazságtűrő. Várható magasság: 8+ m. Szélesség: 8+ m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 5a. Téli lombtartás: Lombhullató. Virágszín: Sárga. Virágzási idő: Tavasz. Lombszín: Ezüstös. Tavaszi lombszín: Nem. Különleges őszi lombszín: Nem. Illatos: Igen. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Szoliter.",
+    "health": "",
+    "clue": "Fényigény: Napra. · Vízigény: Szárazságtűrő. · Várható magasság: 8+ m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-94bd664b513a7015-thumb.webp"
+  },
+  {
+    "id": "ng-a2f254a9b71fc1d4",
+    "name": "Szeldelt levelű ecetfa",
+    "latin": "Rhus typhina 'Tiger Eyes'",
+    "aliases": [
+      "Szeldelt levelű ecetfa"
+    ],
+    "category": "Díszfák",
+    "image": "assets/catalog/ng-a2f254a9b71fc1d4-zoom.webp",
+    "facts": [
+      {
+        "label": "Fényigény",
+        "value": "Napra vagy félárnyékba"
+      },
+      {
+        "label": "Vízigény",
+        "value": "Közepesen vízigényes"
+      },
+      {
+        "label": "Várható magasság",
+        "value": "1.5-2 m"
+      },
+      {
+        "label": "Szélesség",
+        "value": "2-3 m"
+      },
+      {
+        "label": "Télállóság",
+        "value": "Hazánkban teljesen télálló"
+      },
+      {
+        "label": "USDA télállósági zóna",
+        "value": "5"
+      },
+      {
+        "label": "Téli lombtartás",
+        "value": "Lombhullató"
+      },
+      {
+        "label": "Virágszín",
+        "value": "Bordó"
+      },
+      {
+        "label": "Virágzási idő",
+        "value": "Nyár"
+      },
+      {
+        "label": "Lombszín",
+        "value": "Zöld"
+      },
+      {
+        "label": "Tavaszi lombszín",
+        "value": "Nem"
+      },
+      {
+        "label": "Különleges őszi lombszín",
+        "value": "Igen"
+      },
+      {
+        "label": "Illatos",
+        "value": "Nem"
+      },
+      {
+        "label": "Talajigény (pH)",
+        "value": "Semleges/Enyhén savanyú talajt igényel"
+      },
+      {
+        "label": "Elsődleges felhasználás",
+        "value": "Szoliter"
+      }
+    ],
+    "description": [
+      "Napos és félárnyékos helyre is ültethető. Vízigénye közepes.",
+      "Várható kifejlett magassága 1.5-2 m. Szélessége 2-3 m.",
+      "Lombtartása lombhullató. Lombszíne zöld. Virágszíne bordó. Virágzási időszaka nyár."
+    ],
+    "light": "Napra vagy félárnyékba",
+    "water": "Közepesen vízigényes",
+    "size": "1.5-2 m",
+    "bloom": "Nyár",
+    "care": "Fényigény: Napra vagy félárnyékba. Vízigény: Közepesen vízigényes. Várható magasság: 1.5-2 m. Szélesség: 2-3 m. Télállóság: Hazánkban teljesen télálló. USDA télállósági zóna: 5. Téli lombtartás: Lombhullató. Virágszín: Bordó. Virágzási idő: Nyár. Lombszín: Zöld. Tavaszi lombszín: Nem. Különleges őszi lombszín: Igen. Illatos: Nem. Talajigény (pH): Semleges/Enyhén savanyú talajt igényel. Elsődleges felhasználás: Szoliter.",
+    "health": "",
+    "clue": "Fényigény: Napra vagy félárnyékba. · Vízigény: Közepesen vízigényes. · Várható magasság: 1.5-2 m.",
+    "catalogEntry": true,
+    "thumbnail": "assets/catalog/ng-a2f254a9b71fc1d4-thumb.webp"
   }
 ];
