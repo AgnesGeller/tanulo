@@ -1317,3 +1317,7 @@ to {
 .plant-section-title{grid-column:1/-1;margin:24px 0 6px;padding:4px 0;font-size:1.2rem;color:var(--forest)}
 .learn-list .plant-section-title{padding-inline:4px}
 .lesson-latin{display:block;color:var(--ink);font-size:.875rem}
+
+.learn-tabs button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+a.task-choice{display:grid;place-items:center;text-align:center;text-decoration:none}
+a.task-choice:hover{background:#edf2e8}

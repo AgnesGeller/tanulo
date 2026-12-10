@@ -1,4 +1,4 @@
-import { isCorrect, normalizeAnswer } from './domain.js';
+import { normalizeAnswer } from './domain.js';
 import { CATALOG_PLANTS, PLANTS } from './plants.js?v=1.4.41';
 import { taskFor } from './tasks.js?v=1.4.41';
 import { GARDEN_LESSONS } from './garden-lessons.js?v=1.4.41';
@@ -6,10 +6,10 @@ import { GARDEN_LESSONS } from './garden-lessons.js?v=1.4.41';
 const read=(title,...lines)=>({type:'read',title,lines});
 const question=(prompt,answers,explanation,options)=>({type:options?'choice':'text',prompt,answers,explanation,options});
 function basics(id,title,intro,facts,prompt,answer,wrong,recall,aliases,explanation){
-  return {id,group:'basics',title,steps:[read(title,...intro),question(prompt,[answer],explanation,[answer,...wrong]),read('A kertben így használd',...facts),question(recall,aliases,explanation)]};
+  return {id,group:'basics',title,steps:[read(title,...intro),read('A kertben így használd',...facts)],
+    practice:[question(prompt,[answer],explanation,[answer,...wrong]),question(recall,aliases,explanation)]};
 }
 const plantsWithTasks=new Map(PLANTS.map(plant=>[plant.id,plant]));
-const plantNames=[...new Set(CATALOG_PLANTS.map(plant=>plant.name))];
 const practicalPrompts=new Map([
   ['Fényigény','Mennyi fényt szeret ez a növény?'],
   ['Vízigény','Milyen a növény vízigénye?'],
@@ -43,20 +43,17 @@ function plantLesson(plant){
   const existing=plantsWithTasks.get(plant.id);
   const title=plant.catalogEntry?`${plant.name} · ${plant.latin}`:plant.name;
   return {id:`plant-${plant.id}`,group:'plants',search:`${plant.name} ${plant.latin} ${plant.aliases.join(' ')}`,
-    title,steps:existing?existingPlantSteps(existing):catalogPlantSteps(plant)};
+    title,steps:plantReading(plant,existing)};
 }
 
-function existingPlantSteps(plant){
-  const gap=taskFor(plant.id,'gap');
+function plantReading(plant, existing){
+  const description=plant.description?.length?plant.description:[existing?.clue,existing?.care,existing?.health].filter(Boolean);
+  const facts=plant.facts?.length?plant.facts.map(({label,value})=>label+': '+value):[
+    ['Fényigény',plant.light],['Vízigény',plant.water],['Várható méret',plant.size],['Virágzás',plant.bloom]
+  ].filter(([,value])=>value).map(([label,value])=>label+': '+value);
   return [
-    {...read(plant.name,plant.latin,plant.clue),image:plant.image},
-    {...question('Melyik növény ez?',plant.aliases,`${plant.name}. ${plant.clue}`,
-      [plant.name,...plantNames.filter(name=>!isCorrect(name,plant.aliases)).slice(0,2)]),image:plant.image},
-    read('A növény jellemzői',...(plant.facts?plant.description.slice(0,5):[
-      `Fény: ${plant.light}. Víz: ${plant.water}. Méret: ${plant.size}. Virágzás: ${plant.bloom}.`,plant.care,plant.health])),
-    ...(plant.facts?[read('A növény igényei',...plant.facts.map(fact=>`${fact.label}: ${fact.value}`))]:[]),
-    question(gap.prompt,gap.answers,`${gap.solution}. ${plant.care}`),
-    {...question('Írd be a növény magyar nevét!',plant.aliases,plant.clue),image:plant.image}
+    {...read(plant.name,plant.latin,...description),image:plant.image},
+    ...(facts.length?[read('A növény jellemzői',...facts)]:[])
   ];
 }
 
@@ -88,19 +85,6 @@ export function practiceTaskFor(plant,kind,group){
     answers:plant.aliases,solution:plant.name};
 }
 
-function catalogPlantSteps(plant){
-  const facts=plant.facts||[];
-  const practice=practicalQuestion(facts);
-  const photo=plant.illustration?null:plant.image;
-  const namePrompt=photo?'Mi a növény magyar neve?':`Mi a(z) ${plant.latin} magyar neve?`;
-  return [
-    {...read(plant.name,plant.latin,...plant.description),image:plant.image},
-    read('A növény igényei',...facts.filter(fact=>practicalPrompts.has(fact.label)).map(fact=>`${fact.label}: ${fact.value}`)),
-    ...(practice?[practice]:[]),
-    {...question(namePrompt,plant.aliases,`${plant.name} · ${plant.latin}`),image:photo}
-  ].filter(step=>step.type!=='read'||step.lines.length);
-}
-
 export const LESSONS=[
   basics('photosynthesis','Fotoszintézis',[
     'A növény a fény energiájával vízből és szén-dioxidból cukrot készít. A cukor energiát és építőanyagot ad a növekedéshez; közben oxigén keletkezik.',
@@ -126,7 +110,10 @@ export const LESSONS=[
   basics('safety','Biztonságos kerti munka',['Munkakezdés előtt ellenőrizd a gépet, a védőburkolatokat, a munkaterületet és az előírt védőfelszerelést. Csak olyan gépet használj, amelynek kezelésére felkészítettek.'],['Tisztítás vagy elakadás megszüntetése előtt állítsd le és a használati útmutató szerint válaszd le az energiaforrásról a gépet. Várd meg a mozgó részek teljes megállását.','A megfelelő szem-, hallás-, kéz- és lábvédelem a feladattól függ. A közelben álló embereket is védeni kell.'],'Mikor tisztítod a gép mozgó részei környékét?','Leállítás és biztonságos leválasztás után',['Alapjáraton működő gépnél','Csak a forgás lassulását megvárva'],'Minek kell teljesen megállnia tisztítás előtt? A ___ részeknek.',['mozgó','forgó'],'A kikapcsolás önmagában nem minden gépnél elég: kövesd a biztonságos leválasztás használati útmutatóban leírt módját.'),
   ...GARDEN_LESSONS.map(([id,title,copy,prompt,answer,...wrong])=>({
     id:`garden-${id}`,group:'basics',title,
-    steps:[read(title,copy),question(prompt,[answer],copy,[answer,...wrong])]
+    steps:[read(title,copy)],practice:[question(prompt,[answer],copy,[answer,...wrong])]
   })),
   ...CATALOG_PLANTS.map(plant=>plantLesson(plant))
 ];
+
+export const GARDEN_PRACTICE=LESSONS.filter(lesson=>lesson.group==='basics')
+  .map(({id,title,practice})=>({id,title,questions:practice}));

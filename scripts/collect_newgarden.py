@@ -94,7 +94,8 @@ class Fetcher:
         if cache.exists():
             raw=cache.read_bytes()
             return raw if binary else raw.decode('utf-8')
-        request=urllib.request.Request(url,headers={'User-Agent':'TanuloPlantCatalog/1.0'})
+        request_url=urllib.parse.quote(url,safe=":/?&=%#[]!$'()*+,;@")
+        request=urllib.request.Request(request_url,headers={'User-Agent':'TanuloPlantCatalog/1.0'})
         for attempt in range(3):
             next_request=json.loads(self.rate_file.read_text()) if self.rate_file.exists() else 0
             time.sleep(max(0,next_request-time.time()))
@@ -123,7 +124,7 @@ class Fetcher:
         self.delay=max(120,self.rules.crawl_delay('*') or 120)
 
 
-def collect(index_only=False, cached_profiles=False, publish_batches=False):
+def collect(index_only=False, cached_profiles=False, publish_batches=False, publish_complete=False, integrate_complete=False):
     fetcher=Fetcher()
     fetcher.robots()
     status_path=CACHE/'status.json'
@@ -179,21 +180,22 @@ def collect(index_only=False, cached_profiles=False, publish_batches=False):
         if not plant['facts']:
             status['missing'].append({'latin':plant['latin'],'reason':'Nincs jellemzőtáblázat.'})
         if plant['imageUrl']:
-            try:image=fetcher.fetch(plant['imageUrl'],binary=True)
+            try:
+                image=fetcher.fetch(plant['imageUrl'],binary=True)
             except urllib.error.HTTPError as error:
                 if error.code not in (404,410):raise
                 status['missing'].append({'latin':plant['latin'],'reason':'A forrás képe nem érhető el.'})
-                atomic_json(status_path,status)
-                continue
-            suffix=Path(urllib.parse.urlparse(plant['imageUrl']).path).suffix.lower()
-            if suffix not in ('.jpg','.jpeg','.png','.webp') or not (image.startswith(b'\xff\xd8') or image.startswith(b'\x89PNG\r\n\x1a\n') or (image.startswith(b'RIFF') and image[8:12]==b'WEBP')):
-                status['missing'].append({'latin':plant['latin'],'reason':'A forrás képe nem olvasható.'})
-                atomic_json(status_path,status)
-                continue
-            target=REPO/'assets'/'newgarden'/(plant['id']+suffix)
-            target.parent.mkdir(parents=True,exist_ok=True)
-            target.write_bytes(image)
-            plant['image']=target.relative_to(REPO).as_posix()
+            else:
+                suffix=Path(urllib.parse.urlparse(plant['imageUrl']).path).suffix.lower()
+                valid_image=image.startswith((b'\xff\xd8',b'\x89PNG\r\n\x1a\n')) or (image.startswith(b'RIFF') and image[8:12]==b'WEBP')
+                if suffix not in ('.jpg','.jpeg','.png','.webp') or not valid_image:
+                    status['missing'].append({'latin':plant['latin'],'reason':'A forrás képe nem olvasható.'})
+                else:
+                    target=REPO/'assets'/'newgarden'/(plant['id']+suffix)
+                    target.parent.mkdir(parents=True,exist_ok=True)
+                    if not target.is_file() or target.read_bytes()!=image:
+                        target.write_bytes(image)
+                    plant['image']=target.relative_to(REPO).as_posix()
         else:
             status['missing'].append({'latin':plant['latin'],'reason':'Nincs növényfotó.'})
         profiles.append(plant)
@@ -203,6 +205,11 @@ def collect(index_only=False, cached_profiles=False, publish_batches=False):
             'collectedAt':time.strftime('%Y-%m-%d'),'status':status,'plants':profiles})
         atomic_json(status_path,status)
         print(json.dumps({k:v for k,v in status.items() if k!='missing'},ensure_ascii=False),flush=True)
+        if integrate_complete:
+            from publish_newgarden import publish
+            records=publish(catalog_only=True)
+            status['catalogCount']=len(records)
+            atomic_json(status_path,status)
         if publishing and (len(profiles)<=10 or len(profiles)%25==0):
             try:
                 from release_newgarden import release
@@ -217,7 +224,17 @@ def collect(index_only=False, cached_profiles=False, publish_batches=False):
     atomic_json(REPO/'data'/'newgarden-source-facts.json',{
         'collectedAt':time.strftime('%Y-%m-%d'), 'status':status, 'plants':profiles})
     atomic_json(status_path,status)
-    if publishing:
+    if integrate_complete:
+        from publish_newgarden import publish
+        from release_newgarden import validate_complete
+        document=json.loads((REPO/'data'/'newgarden-source-facts.json').read_text(encoding='utf-8'))
+        validate_complete(document,include_tasks=False)
+        records=publish(require_complete=True,catalog_only=True)
+        atomic_json(status_path,{**status,'stage':'catalog_integrated','catalogCount':len(records)})
+    elif publish_complete:
+        from release_newgarden import release
+        release(require_complete=True)
+    elif publishing:
         from release_newgarden import release
         release()
 
@@ -235,9 +252,12 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--index-only',action='store_true')
     parser.add_argument('--cached-profiles',action='store_true')
-    parser.add_argument('--publish-batches',action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--publish-batches',action='store_true')
+    mode.add_argument('--publish-complete',action='store_true')
+    mode.add_argument('--integrate-complete',action='store_true')
     args=parser.parse_args()
-    try:collect(args.index_only,args.cached_profiles,args.publish_batches)
+    try:collect(args.index_only,args.cached_profiles,args.publish_batches,args.publish_complete,args.integrate_complete)
     except Exception as error:
         atomic_json(CACHE/'error.json',{'error':str(error),'time':time.time()})
         raise
